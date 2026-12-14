@@ -3,15 +3,12 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport"
-content="width=device-width, initial-scale=1.0">
-
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NÉVIA | YFA Technologies</title>
 
 <style>
-
 :root {
-  --bg: #0e1016;
+  --bg: #101116;
   --panel: #191b25;
   --text: #f4f4fa;
   --muted: #9695a9;
@@ -20,12 +17,12 @@ content="width=device-width, initial-scale=1.0">
 }
 
 body.light {
-  --bg: #faf9ff;
-  --panel: #eeebf6;
-  --text: #292337;
-  --muted: #777384;
-  --accent: #7956d4;
-  --border: #ddd6ed;
+  --bg: #f8f7fc;
+  --panel: #ffffff;
+  --text: #24212d;
+  --muted: #777181;
+  --accent: #8263c8;
+  --border: #ded9e8;
 }
 
 * {
@@ -36,10 +33,8 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font-family: Arial, sans-serif;
-  min-height: 100dvh;
-  display: flex;
-  flex-direction: column;
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  transition: background .3s;
 }
 
 button, input {
@@ -54,190 +49,210 @@ button {
 header {
   display: flex;
   align-items: center;
-  gap: 15px;
-  padding: 18px 22px;
+  justify-content: space-between;
+  padding: 20px;
   border-bottom: 1px solid var(--border);
 }
 
 .logo {
-  font-size: 23px;
-  letter-spacing: 5px;
-  font-weight: bold;
+  font-size: 24px;
+  letter-spacing: 6px;
+  font-weight: 600;
 }
 
-.brand {
+.logo span {
+  display: block;
   font-size: 8px;
   letter-spacing: 2px;
   color: var(--muted);
   margin-top: 5px;
 }
 
-.spacer {
-  flex: 1;
-}
-
 .icon {
-  border: none;
+  border: 0;
   background: transparent;
-  font-size: 20px;
-  padding: 8px;
+  font-size: 22px;
 }
 
 .pro {
-  background: transparent;
-  border: 1px solid var(--accent);
-  color: var(--accent);
-  border-radius: 30px;
-  padding: 9px 15px;
+  background: var(--accent);
+  color: #15111d;
+  border: 0;
+  border-radius: 20px;
+  padding: 8px 13px;
+  font-size: 11px;
+  font-weight: bold;
 }
 
 main {
-  flex: 1;
-  width: 100%;
-  max-width: 850px;
+  max-width: 720px;
   margin: auto;
-  padding: 25px 20px;
+  padding: 25px 20px 180px;
 }
 
 .welcome {
   text-align: center;
-  padding-top: 40px;
 }
 
-.orb {
-  width: 90px;
-  height: 90px;
-  border-radius: 50%;
-  margin: 0 auto 30px;
-  background: radial-gradient(
-    circle at 28% 20%,
-    #f4e9ff,
-    #ac8bf1 28%,
-    #6351a3 58%,
-    #1d173a 85%
-  );
-  box-shadow: 0 0 60px #a48bfa45;
+.mascota {
+  width: 190px;
+  height: 190px;
+  margin: 10px auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mascota img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 30px;
 }
 
 h1 {
-  font-size: clamp(25px, 5vw, 38px);
+  font-size: 27px;
   font-weight: 500;
   letter-spacing: -1px;
 }
 
 .subtitle {
   color: var(--muted);
+  font-size: 13px;
   line-height: 1.6;
 }
 
-.options {
+.cards {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, 1fr);
   gap: 12px;
-  margin: 35px auto;
-  max-width: 550px;
+  margin-top: 30px;
 }
 
 .option {
-  padding: 18px;
   text-align: left;
-  border: 1px solid var(--border);
-  border-radius: 15px;
   background: var(--panel);
-  transition: 0.2s;
+  border: 1px solid var(--border);
+  padding: 18px;
+  border-radius: 17px;
+  min-height: 100px;
 }
 
 .option:hover {
   border-color: var(--accent);
-  transform: translateY(-2px);
 }
 
 .option span {
   display: block;
-  font-size: 24px;
   color: var(--accent);
-  margin-bottom: 10px;
+  font-size: 25px;
+  margin-bottom: 12px;
 }
 
 .composer {
-  width: calc(100% - 32px);
-  max-width: 800px;
-  margin: 15px auto;
-  background: var(--panel);
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: var(--bg);
+  padding: 12px 18px;
+  padding-bottom: max(15px, env(safe-area-inset-bottom));
+}
+
+.chatbox {
+  max-width: 720px;
+  margin: auto;
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: 25px;
+  background: var(--panel);
   padding: 15px;
 }
 
-.composer input {
+.chatbox input {
+  width: 100%;
+  border: 0;
   background: transparent;
-  border: none;
   color: var(--text);
   outline: none;
-  width: 100%;
-  padding: 8px;
+  font-size: 16px;
+  padding: 8px 0;
 }
 
 .tools {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 15px;
   margin-top: 10px;
 }
 
 .send {
-  border: none;
+  margin-left: auto;
+  border: 0;
   border-radius: 50%;
-  background: var(--accent);
-  color: #18132b;
   width: 38px;
   height: 38px;
+  background: var(--accent);
+  color: #15111d;
   font-size: 23px;
-}
-
-.message {
-  padding: 16px;
-  border-radius: 16px;
-  margin-bottom: 15px;
-  line-height: 1.7;
-  background: var(--panel);
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-.user {
-  margin-left: 20%;
-  border: 1px solid var(--accent);
-}
-
-.assistant {
-  margin-right: 8%;
-}
-
-.menu {
-  background: var(--panel);
-  padding: 15px;
-  border-bottom: 1px solid var(--border);
-}
-
-.menu button {
-  display: block;
-  width: 100%;
-  text-align: left;
-  background: transparent;
-  border: none;
-  padding: 14px;
 }
 
 footer {
   text-align: center;
   color: var(--muted);
   font-size: 10px;
-  padding: 0 15px 18px;
+  margin-top: 12px;
 }
 
-[hidden] {
-  display: none !important;
+.message {
+  padding: 15px;
+  border-radius: 18px;
+  margin: 15px 0;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.user {
+  background: var(--panel);
+  margin-left: 35px;
+}
+
+.assistant {
+  border: 1px solid var(--border);
+}
+
+.sidebar {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: -300px;
+  width: 280px;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  z-index: 10;
+  padding: 25px;
+  transition: left .3s;
+}
+
+.sidebar.open {
+  left: 0;
+}
+
+.sidebar button {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  margin-top: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.sidebar .close {
+  text-align: right;
+  border: 0;
+  background: transparent;
 }
 
 </style>
@@ -245,242 +260,187 @@ footer {
 
 <body>
 
+<aside class="sidebar" id="menu">
+  <button class="close" id="closeMenu">✕</button>
+  <h2>NÉVIA</h2>
+  <button id="newChat">＋ Nuevo chat</button>
+  <button id="historyButton">◷ Historial</button>
+  <button id="settingsButton">⚙ Configuración</button>
+  <button id="loginButton">♙ Iniciar sesión</button>
+</aside>
+
 <header>
+  <button class="icon" id="menuButton">☰</button>
 
-<button class="icon" id="menuButton"
-aria-label="Abrir menú">☰</button>
-
-<div>
-  <div class="logo">NÉVIA</div>
-  <div class="brand">
-    BY YFA TECHNOLOGIES
+  <div class="logo">
+    NÉVIA
+    <span>BY YFA TECHNOLOGIES</span>
   </div>
-</div>
 
-<div class="spacer"></div>
-
-<button class="icon" id="themeButton"
-aria-label="Cambiar tema">☼</button>
-
-<button class="pro" id="proButton">
-  ✧ Pro
-</button>
-
+  <button class="icon" id="themeButton">☼</button>
+  <button class="pro" id="proButton">PRO ✧</button>
 </header>
-
-<nav class="menu" id="menu" hidden>
-
-<button id="newChat">
-  ＋ Nueva conversación
-</button>
-
-<button onclick="notice('Historial próximamente')">
-  ◷ Historial
-</button>
-
-<button onclick="notice('Registro próximamente')">
-  ♙ Mi cuenta
-</button>
-
-<button onclick="notice('NÉVIA es una plataforma de YFA Technologies.')">
-  ⓘ Acerca de nosotros
-</button>
-
-</nav>
 
 <main>
 
 <section class="welcome" id="welcome">
 
-<div class="orb"></div>
+  <div class="mascota">
+    <img src="osito.gif" alt="Osito de NÉVIA escribiendo en su computadora">
+  </div>
 
-<h1>Todo comienza con una idea.</h1>
+  <h1>Todo comienza con una idea.</h1>
 
-<p class="subtitle">
-  Tu inteligencia. Tu mundo.
-  Tus posibilidades.
-</p>
+  <p class="subtitle">
+    Tu inteligencia. Tu mundo. Tus posibilidades.
+  </p>
 
-<div class="options">
+  <div class="cards">
 
-<button class="option"
-onclick="suggest('Ayúdame a crear una imagen')">
-  <span>✧</span>
-  Crear imágenes
-</button>
+    <button class="option" data-prompt="Ayúdame a crear una imagen">
+      <span>✧</span>
+      Crear imágenes
+    </button>
 
-<button class="option"
-onclick="suggest('Enséñame algo nuevo')">
-  <span>◇</span>
-  Aprender y estudiar
-</button>
+    <button class="option" data-prompt="Ayúdame a estudiar">
+      <span>◇</span>
+      Aprender y estudiar
+    </button>
 
-<button class="option"
-onclick="suggest('Ayúdame a crear un negocio')">
-  <span>↗</span>
-  Negocios y proyectos
-</button>
+    <button class="option" data-prompt="Ayúdame con mi negocio">
+      <span>↗</span>
+      Negocios y proyectos
+    </button>
 
-<button class="option"
-onclick="suggest('Ayúdame a escribir')">
-  <span>▤</span>
-  Escribir y crear
-</button>
+    <button class="option" data-prompt="Ayúdame a escribir">
+      <span>▤</span>
+      Escribir y crear
+    </button>
 
-</div>
-
+  </div>
 </section>
 
-<section id="messages"
-aria-live="polite"></section>
+<div id="messages"></div>
 
 </main>
 
-<form class="composer" id="chatForm">
+<div class="composer">
 
-<input
-  id="prompt"
-  type="text"
-  placeholder="Pregúntale a NÉVIA..."
-  autocomplete="off"
-  aria-label="Escribe tu mensaje"
-  maxlength="8000"
->
+  <form class="chatbox" id="chatForm">
 
-<div class="tools">
+    <input
+      id="prompt"
+      placeholder="Pregúntale a NÉVIA..."
+      autocomplete="off"
+    >
 
-<button type="button" class="icon"
-aria-label="Adjuntar archivo"
-onclick="notice('Archivos próximamente')">
-  ＋
-</button>
+    <div class="tools">
 
-<button type="button" class="icon"
-aria-label="Buscar en internet"
-onclick="notice('Búsqueda próximamente')">
-  ◎
-</button>
+      <button type="button" class="icon" id="attach">＋</button>
 
-<div class="spacer"></div>
+      <button type="button" class="icon" id="search">◎</button>
 
-<button type="button" class="icon"
-aria-label="Conversación por voz"
-onclick="notice('Voz próximamente')">
-  ♩
-</button>
+      <button type="button" class="icon" id="voice">♩</button>
 
-<button type="submit" class="send"
-aria-label="Enviar mensaje">
-  ↑
-</button>
+      <button type="submit" class="send">↑</button>
+
+    </div>
+  </form>
+
+  <footer>
+    © 2026 YFA Technologies · NÉVIA
+  </footer>
 
 </div>
 
-</form>
-
-<footer>
-  NÉVIA puede cometer errores.
-  <br><br>
-  © 2026 YFA Technologies.
-  Todos los derechos reservados.
-</footer>
-
 <script>
 
-const promptInput =
-  document.getElementById("prompt");
+const menu = document.getElementById("menu");
+const prompt = document.getElementById("prompt");
+const welcome = document.getElementById("welcome");
+const messages = document.getElementById("messages");
 
-const messages =
-  document.getElementById("messages");
-
-const welcome =
-  document.getElementById("welcome");
-
-const menu =
-  document.getElementById("menu");
-
-function suggest(text) {
-  promptInput.value = text;
-  promptInput.focus();
-}
-
-function addMessage(text, type) {
-
-  welcome.hidden = true;
-
-  const message =
-    document.createElement("div");
-
-  message.className = "message " + type;
-
-  message.textContent = text;
-
-  messages.appendChild(message);
-
-  message.scrollIntoView({
-    behavior: "smooth",
-    block: "nearest"
-  });
-
-}
-
-function notice(text) {
-  menu.hidden = true;
-  addMessage(text, "assistant");
-}
-
-document.getElementById("menuButton")
-.onclick = function() {
-  menu.hidden = !menu.hidden;
+document.getElementById("menuButton").onclick = () => {
+  menu.classList.toggle("open");
 };
 
-document.getElementById("themeButton")
-.onclick = function() {
+document.getElementById("closeMenu").onclick = () => {
+  menu.classList.remove("open");
+};
+
+document.getElementById("themeButton").onclick = () => {
   document.body.classList.toggle("light");
 };
 
-document.getElementById("newChat")
-.onclick = function() {
-  messages.replaceChildren();
-  welcome.hidden = false;
-  menu.hidden = true;
-  promptInput.value = "";
+document.getElementById("newChat").onclick = () => {
+  messages.innerHTML = "";
+  welcome.style.display = "block";
+  menu.classList.remove("open");
+  prompt.value = "";
 };
 
-document.getElementById("proButton")
-.onclick = function() {
-  notice(
-    "NÉVIA Pro ✧\n" +
-    "Próximamente: más posibilidades " +
-    "y una experiencia sin publicidad."
-  );
-};
+document.querySelectorAll(".option").forEach(button => {
+  button.onclick = () => {
+    prompt.value = button.dataset.prompt;
+    prompt.focus();
+  };
+});
 
-document.getElementById("chatForm")
-.addEventListener("submit", function(event) {
+document.getElementById("chatForm").onsubmit = event => {
 
   event.preventDefault();
 
-  const text = promptInput.value.trim();
+  const question = prompt.value.trim();
 
-  if (!text) return;
+  if (!question) return;
 
-  addMessage(text, "user");
+  welcome.style.display = "none";
 
-  promptInput.value = "";
+  const userMessage = document.createElement("div");
 
-  addMessage(
-    "¡Hola! Soy NÉVIA, tu nueva " +
-    "inteligencia artificial. ✧\n\n" +
-    "Estás utilizando mi versión de " +
-    "demostración. Mi motor de IA " +
-    "todavía no está conectado.",
-    "assistant"
-  );
+  userMessage.className = "message user";
+  userMessage.textContent = question;
 
+  messages.appendChild(userMessage);
+
+  prompt.value = "";
+
+  const reply = document.createElement("div");
+
+  reply.className = "message assistant";
+  reply.textContent = "NÉVIA está escribiendo...";
+
+  messages.appendChild(reply);
+
+  setTimeout(() => {
+
+    reply.textContent =
+      "¡Hola! Soy NÉVIA. 🧸 Estoy en desarrollo y próximamente podré ayudarte con tus preguntas, proyectos e ideas.";
+
+    window.scrollTo(0, document.body.scrollHeight);
+
+  }, 1300);
+
+};
+
+const upcoming = {
+  proButton: "NÉVIA PRO",
+  historyButton: "Historial",
+  settingsButton: "Configuración",
+  loginButton: "Inicio de sesión",
+  attach: "Archivos adjuntos",
+  search: "Búsqueda en internet",
+  voice: "Modo de voz"
+};
+
+Object.entries(upcoming).forEach(([id, name]) => {
+  document.getElementById(id).onclick = () => {
+    alert(name + ": próximamente disponible.");
+  };
 });
 
 </script>
 
 </body>
 </html>
+
