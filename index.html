@@ -668,8 +668,9 @@ document.getElementById("chatForm").onsubmit = async event => {
      body: JSON.stringify({
   message: question,
   history: history.slice(-8),
-  image: selectedImage
-}), 
+  image: selectedImage,
+  generateImage: !selectedImage && /^(crea|créame|genera|genérame|dibuja|hazme|diseña)\s+(una?\s+)?(imagen|foto|fotografía|dibujo|ilustración)/i.test(question.trim())
+}),
        
     
 
@@ -688,7 +689,7 @@ document.getElementById("chatForm").onsubmit = async event => {
 
     working.remove();
 
-    addMessage("assistant", data.response);
+addMessage("assistant", data.response, data.image || null);
 selectedImage = null;
 fileInput.value = "";
     document.getElementById("imagePreview")?.remove();
