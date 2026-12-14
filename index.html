@@ -6,6 +6,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>NÉVIA | YFA Technologies</title>
 
+<link rel="preload" as="image" href="saludo.gif">
+<link rel="preload" as="image" href="osito.gif">
+
 <style>
 :root {
   --bg: #101116;
@@ -34,7 +37,6 @@ body {
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  transition: background .3s;
 }
 
 button, input {
@@ -95,19 +97,15 @@ main {
 }
 
 .mascota {
-  width: 190px;
-  height: 190px;
-  margin: 10px auto 20px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  text-align: center;
+  margin: 5px auto 20px;
 }
 
 .mascota img {
-  width: 100%;
-  height: 100%;
+  width: 190px;
+  height: 190px;
   object-fit: contain;
-  border-radius: 30px;
+  border-radius: 25px;
 }
 
 h1 {
@@ -136,10 +134,6 @@ h1 {
   padding: 18px;
   border-radius: 17px;
   min-height: 100px;
-}
-
-.option:hover {
-  border-color: var(--accent);
 }
 
 .option span {
@@ -196,6 +190,10 @@ h1 {
   font-size: 23px;
 }
 
+.send:disabled {
+  opacity: .4;
+}
+
 footer {
   text-align: center;
   color: var(--muted);
@@ -219,6 +217,32 @@ footer {
 
 .assistant {
   border: 1px solid var(--border);
+}
+
+.working {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 15px;
+}
+
+.working img {
+  width: 150px;
+  height: 150px;
+  object-fit: contain;
+  border-radius: 20px;
+}
+
+.status {
+  color: var(--accent);
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.dots {
+  display: inline-block;
+  width: 20px;
+  text-align: left;
 }
 
 .sidebar {
@@ -267,6 +291,7 @@ footer {
   <button id="historyButton">◷ Historial</button>
   <button id="settingsButton">⚙ Configuración</button>
   <button id="loginButton">♙ Iniciar sesión</button>
+  <button id="profileButton">♡ Mi nombre</button>
 </aside>
 
 <header>
@@ -283,11 +308,11 @@ footer {
 
 <main>
 
-<section class="welcome" id="welcome">
+<div class="mascota" id="greeting">
+  <img src="saludo.gif" alt="Osito saludando">
+</div>
 
-  <div class="mascota">
-    <img src="osito.gif" alt="Osito de NÉVIA escribiendo en su computadora">
-  </div>
+<section class="welcome" id="welcome">
 
   <h1>Todo comienza con una idea.</h1>
 
@@ -342,9 +367,10 @@ footer {
 
       <button type="button" class="icon" id="voice">♩</button>
 
-      <button type="submit" class="send">↑</button>
+      <button type="submit" class="send" id="sendButton">↑</button>
 
     </div>
+
   </form>
 
   <footer>
@@ -356,9 +382,20 @@ footer {
 <script>
 
 const menu = document.getElementById("menu");
-const prompt = document.getElementById("prompt");
+const input = document.getElementById("prompt");
 const welcome = document.getElementById("welcome");
 const messages = document.getElementById("messages");
+const greeting = document.getElementById("greeting");
+const sendButton = document.getElementById("sendButton");
+
+let accountName = localStorage.getItem("neviaName") || "YFA";
+
+let busy = false;
+let responseTimer;
+let dotsTimer;
+
+const typingImage = new Image();
+typingImage.src = "osito.gif";
 
 document.getElementById("menuButton").onclick = () => {
   menu.classList.toggle("open");
@@ -372,29 +409,60 @@ document.getElementById("themeButton").onclick = () => {
   document.body.classList.toggle("light");
 };
 
+document.getElementById("profileButton").onclick = () => {
+
+  const name = window.prompt(
+    "¿Cómo quieres que te llamemos?",
+    accountName
+  );
+
+  if (name && name.trim()) {
+    accountName = name.trim().slice(0, 40);
+    localStorage.setItem("neviaName", accountName);
+  }
+
+  menu.classList.remove("open");
+};
+
 document.getElementById("newChat").onclick = () => {
+
+  clearTimeout(responseTimer);
+  clearInterval(dotsTimer);
+
+  busy = false;
+  sendButton.disabled = false;
+
   messages.innerHTML = "";
   welcome.style.display = "block";
+  greeting.style.display = "block";
   menu.classList.remove("open");
-  prompt.value = "";
+
+  input.value = "";
+
 };
 
 document.querySelectorAll(".option").forEach(button => {
+
   button.onclick = () => {
-    prompt.value = button.dataset.prompt;
-    prompt.focus();
+    input.value = button.dataset.prompt;
+    input.focus();
   };
+
 });
 
 document.getElementById("chatForm").onsubmit = event => {
 
   event.preventDefault();
 
-  const question = prompt.value.trim();
+  const question = input.value.trim();
 
-  if (!question) return;
+  if (!question || busy) return;
+
+  busy = true;
+  sendButton.disabled = true;
 
   welcome.style.display = "none";
+  greeting.style.display = "none";
 
   const userMessage = document.createElement("div");
 
@@ -403,23 +471,66 @@ document.getElementById("chatForm").onsubmit = event => {
 
   messages.appendChild(userMessage);
 
-  prompt.value = "";
+  input.value = "";
 
-  const reply = document.createElement("div");
+  const working = document.createElement("div");
+  working.className = "working";
 
-  reply.className = "message assistant";
-  reply.textContent = "NÉVIA está escribiendo...";
+  const bear = document.createElement("img");
+  bear.src = "osito.gif";
+  bear.alt = "Osito escribiendo";
 
-  messages.appendChild(reply);
+  const status = document.createElement("div");
+  status.className = "status";
+  status.setAttribute("role", "status");
+  status.textContent = accountName + " está trabajando";
 
-  setTimeout(() => {
+  const dots = document.createElement("span");
+  dots.className = "dots";
+  dots.textContent = "...";
+
+  status.appendChild(dots);
+  working.appendChild(bear);
+  working.appendChild(status);
+  messages.appendChild(working);
+
+  let count = 0;
+
+  dotsTimer = setInterval(() => {
+    count = (count + 1) % 4;
+    dots.textContent = ".".repeat(count);
+  }, 350);
+
+  working.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+
+  responseTimer = setTimeout(() => {
+
+    clearInterval(dotsTimer);
+    working.remove();
+
+    const reply = document.createElement("div");
+
+    reply.className = "message assistant";
 
     reply.textContent =
-      "¡Hola! Soy NÉVIA. 🧸 Estoy en desarrollo y próximamente podré ayudarte con tus preguntas, proyectos e ideas.";
+      "¡Hola, " + accountName + "! Soy NÉVIA. Estoy en desarrollo y pronto podré ayudarte con tus preguntas, proyectos e ideas.";
 
-    window.scrollTo(0, document.body.scrollHeight);
+    messages.appendChild(reply);
 
-  }, 1300);
+    greeting.style.display = "block";
+
+    busy = false;
+    sendButton.disabled = false;
+
+    reply.scrollIntoView({
+      behavior: "smooth",
+      block: "center"
+    });
+
+  }, 4000);
 
 };
 
@@ -434,13 +545,14 @@ const upcoming = {
 };
 
 Object.entries(upcoming).forEach(([id, name]) => {
+
   document.getElementById(id).onclick = () => {
     alert(name + ": próximamente disponible.");
   };
+
 });
 
 </script>
 
 </body>
 </html>
-
