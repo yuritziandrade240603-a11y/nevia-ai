@@ -439,7 +439,13 @@ footer {
     <div class="tools">
 
       <button type="button" class="icon" id="attach" aria-label="Adjuntar">＋</button>
-
+<input
+  type="file"
+  id="fileInput"
+  accept="image/*,.pdf,.doc,.docx,.txt,.xlsx,.csv"
+  multiple
+  hidden
+>
       <button type="button" class="icon" id="search" aria-label="Buscar">◎</button>
 
       <button type="button" class="icon" id="voice" aria-label="Voz">♩</button>
@@ -700,14 +706,30 @@ document.getElementById("chatForm").onsubmit = async event => {
     }
   }
 };
+const fileInput = document.getElementById("fileInput");
 
+document.getElementById("attach").onclick = () => {
+  fileInput.click();
+};
+
+fileInput.onchange = () => {
+  const files = Array.from(fileInput.files);
+
+  if (!files.length) return;
+
+  alert(
+    "Archivos seleccionados:\n" +
+    files.map(file => file.name).join("\n") +
+    "\n\nEl análisis de archivos estará disponible próximamente."
+  );
+};
 const upcoming = {
 
   proButton: "NÉVIA PRO",
   historyButton: "Historial",
   settingsButton: "Configuración",
   loginButton: "Inicio de sesión",
-  attach: "Archivos adjuntos",
+  
   search: "Búsqueda en internet",
   voice: "Modo de voz"
 
