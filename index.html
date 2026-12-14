@@ -641,10 +641,13 @@ document.getElementById("chatForm").onsubmit = async event => {
         "Content-Type": "application/json"
       },
 
-      body: JSON.stringify({
-        message: question,
-        history: history.slice(-8)
-      }),
+     body: JSON.stringify({
+  message: question,
+  history: history.slice(-8),
+  image: selectedImage
+}), 
+       
+    
 
       signal: currentController.signal
     });
@@ -662,7 +665,10 @@ document.getElementById("chatForm").onsubmit = async event => {
     working.remove();
 
     addMessage("assistant", data.response);
-
+selectedImage = null;
+fileInput.value = "";
+document.getElementById("prompt").placeholder =
+  "Pregúntale a NÉVIA...";
     history.push({
       role: "user",
       content: question
@@ -712,16 +718,42 @@ document.getElementById("attach").onclick = () => {
   fileInput.click();
 };
 
+let selectedImage = null;
+
 fileInput.onchange = () => {
-  const files = Array.from(fileInput.files);
+  const file = fileInput.files[0];
 
-  if (!files.length) return;
+  if (!file) return;
 
-  alert(
-    "Archivos seleccionados:\n" +
-    files.map(file => file.name).join("\n") +
-    "\n\nEl análisis de archivos estará disponible próximamente."
-  );
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("Selecciona una imagen JPG, PNG o WEBP.");
+    fileInput.value = "";
+    return;
+  }
+
+  if (file.size > 5000000) {
+    alert("La imagen debe pesar menos de 5 MB.");
+    fileInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    selectedImage = reader.result;
+
+    const input = document.getElementById("prompt");
+
+    input.placeholder = "Imagen adjunta. Escribe tu pregunta...";
+    input.focus();
+  };
+
+  reader.onerror = () => {
+    selectedImage = null;
+    alert("No se pudo leer la imagen.");
+  };
+
+  reader.readAsDataURL(file);
 };
 const upcoming = {
 
