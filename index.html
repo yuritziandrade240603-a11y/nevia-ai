@@ -509,11 +509,35 @@ function scrollBottom() {
   main.scrollTop = main.scrollHeight;
 }
 
-function addMessage(role, content) {
+function addMessage(role, content, image = null) {
   const message = document.createElement("div");
   message.className = "message " + role;
-  message.textContent = content;
+
+  if (image) {
+    const photo = document.createElement("img");
+    photo.src = image;
+    photo.alt = "Imagen adjunta";
+
+    photo.style.cssText = `
+      display: block;
+      width: 100%;
+      max-width: 260px;
+      max-height: 320px;
+      object-fit: contain;
+      border-radius: 14px;
+      margin-bottom: 10px;
+    `;
+
+    photo.onload = scrollBottom;
+    message.appendChild(photo);
+  }
+
+  const text = document.createElement("div");
+  text.textContent = content;
+
+  message.appendChild(text);
   messages.appendChild(message);
+
   scrollBottom();
 }
 
@@ -594,7 +618,7 @@ document.getElementById("chatForm").onsubmit = async event => {
   welcome.hidden = true;
   chatGreeting.hidden = true;
 
-  addMessage("user", question);
+  addMessage("user", question, selectedImage);
 
   input.value = "";
 
@@ -667,6 +691,7 @@ document.getElementById("chatForm").onsubmit = async event => {
     addMessage("assistant", data.response);
 selectedImage = null;
 fileInput.value = "";
+    document.getElementById("imagePreview")?.remove();
 document.getElementById("prompt").placeholder =
   "Pregúntale a NÉVIA...";
     history.push({
@@ -739,14 +764,66 @@ fileInput.onchange = () => {
 
   const reader = new FileReader();
 
-  reader.onload = () => {
-    selectedImage = reader.result;
+ reader.onload = () => {
+  selectedImage = reader.result;
 
-    const input = document.getElementById("prompt");
+  const input = document.getElementById("prompt");
 
-    input.placeholder = "Imagen adjunta. Escribe tu pregunta...";
-    input.focus();
+  document.getElementById("imagePreview")?.remove();
+
+  const preview = document.createElement("div");
+  preview.id = "imagePreview";
+
+  preview.style.cssText = `
+    position: relative;
+    width: 90px;
+    height: 90px;
+    margin: 10px;
+  `;
+
+  const img = document.createElement("img");
+  img.src = selectedImage;
+
+  img.style.cssText = `
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 12px;
+  `;
+
+  const remove = document.createElement("button");
+  remove.type = "button";
+  remove.textContent = "×";
+  remove.setAttribute("aria-label", "Quitar imagen");
+
+  remove.style.cssText = `
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: #191b25;
+    color: white;
+    border: 1px solid #b4a0fa;
+    border-radius: 50%;
+    width: 25px;
+    height: 25px;
+    cursor: pointer;
+    font-size: 18px;
+  `;
+
+  remove.onclick = () => {
+    selectedImage = null;
+    fileInput.value = "";
+    preview.remove();
+    input.placeholder = "Pregúntale a NÉVIA...";
   };
+
+  preview.appendChild(img);
+  preview.appendChild(remove);
+  input.before(preview);
+
+  input.placeholder = "Imagen adjunta. Escribe tu pregunta...";
+  input.focus();
+};
 
   reader.onerror = () => {
     selectedImage = null;
