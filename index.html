@@ -457,6 +457,9 @@ footer {
 </div>
 
 <script>
+  <script>
+
+const API = "https://nevia-ai.yuritziandrade240603.workers.dev/";
 
 const menu = document.getElementById("menu");
 const input = document.getElementById("prompt");
@@ -467,14 +470,15 @@ const chatGreeting = document.getElementById("chatGreeting");
 const sendButton = document.getElementById("sendButton");
 
 let busy = false;
-let responseTimer;
+let history = [];
+let controller = null;
+let generation = 0;
 let dotsTimer;
 
 const typingImage = new Image();
 typingImage.src = "osito.gif";
 
 function getGreeting() {
-
   const hour = new Date().getHours();
 
   if (hour >= 5 && hour < 12) {
@@ -486,40 +490,37 @@ function getGreeting() {
   }
 
   return "¡Hola, buenas noches!";
-
 }
 
 function updateGreeting() {
-
   document.getElementById("greetingTitle").textContent =
     getGreeting();
-
 }
 
 updateGreeting();
-
 setInterval(updateGreeting, 60000);
 
 function scrollBottom() {
-
   main.scrollTop = main.scrollHeight;
+}
 
+function addMessage(role, content) {
+  const message = document.createElement("div");
+  message.className = "message " + role;
+  message.textContent = content;
+  messages.appendChild(message);
+  scrollBottom();
 }
 
 document.getElementById("menuButton").onclick = () => {
-
   menu.classList.toggle("open");
-
 };
 
 document.getElementById("closeMenu").onclick = () => {
-
   menu.classList.remove("open");
-
 };
 
 document.getElementById("themeButton").onclick = () => {
-
   document.body.classList.toggle("light");
 
   localStorage.setItem(
@@ -528,53 +529,43 @@ document.getElementById("themeButton").onclick = () => {
       ? "light"
       : "dark"
   );
-
 };
 
 if (localStorage.getItem("neviaTheme") === "light") {
-
   document.body.classList.add("light");
-
 }
 
 document.getElementById("newChat").onclick = () => {
 
-  clearTimeout(responseTimer);
+  generation++;
+
+  if (controller) controller.abort();
+
   clearInterval(dotsTimer);
 
+  history = [];
   busy = false;
 
   sendButton.disabled = false;
-
   messages.innerHTML = "";
-
   welcome.hidden = false;
-
   chatGreeting.hidden = true;
 
   menu.classList.remove("open");
 
   input.value = "";
-
   updateGreeting();
-
   main.scrollTop = 0;
-
 };
 
 document.querySelectorAll(".option").forEach(button => {
-
   button.onclick = () => {
-
     input.value = button.dataset.prompt;
-
     input.focus();
-
   };
-
 });
 
-document.getElementById("chatForm").onsubmit = event => {
+document.getElementById("chatForm").onsubmit = async event => {
 
   event.preventDefault();
 
@@ -582,94 +573,133 @@ document.getElementById("chatForm").onsubmit = event => {
 
   if (!question || busy) return;
 
-  busy = true;
+  if (question.length > 4000) {
+    alert("Tu mensaje es demasiado largo.");
+    return;
+  }
 
+  busy = true;
   sendButton.disabled = true;
 
-  welcome.hidden = true;
+  const currentGeneration = ++generation;
 
+  controller = new AbortController();
+  const currentController = controller;
+
+  welcome.hidden = true;
   chatGreeting.hidden = true;
 
-  const userMessage = document.createElement("div");
-
-  userMessage.className = "message user";
-
-  userMessage.textContent = question;
-
-  messages.appendChild(userMessage);
+  addMessage("user", question);
 
   input.value = "";
 
   const working = document.createElement("div");
-
   working.className = "working";
 
   const bear = document.createElement("img");
-
   bear.src = "osito.gif";
-
   bear.alt = "Osito escribiendo";
 
   const status = document.createElement("div");
-
   status.className = "status";
-
   status.setAttribute("role", "status");
-
-status.textContent = "YFA está trabajando";
+  status.textContent = "YFA está trabajando";
 
   const dots = document.createElement("span");
-
   dots.className = "dots";
-
   dots.textContent = "...";
 
   status.appendChild(dots);
-
   working.appendChild(bear);
-
   working.appendChild(status);
-
   messages.appendChild(working);
 
   let count = 0;
 
   dotsTimer = setInterval(() => {
-
     count = (count + 1) % 4;
-
     dots.textContent = ".".repeat(count);
-
   }, 350);
 
   scrollBottom();
 
-  responseTimer = setTimeout(() => {
+  const timeout = setTimeout(() => {
+    currentController.abort();
+  }, 60000);
 
-    clearInterval(dotsTimer);
+  try {
+
+    const response = await fetch(API, {
+      method: "POST",
+
+      headers: {
+        "Content-Type": "application/json"
+      },
+
+      body: JSON.stringify({
+        message: question,
+        history: history.slice(-8)
+      }),
+
+      signal: currentController.signal
+    });
+
+    const data = await response.json();
+
+    if (!response.ok ||
+        typeof data.response !== "string" ||
+        !data.response.trim()) {
+      throw new Error(data.error || "Respuesta inválida");
+    }
+
+    if (currentGeneration !== generation) return;
 
     working.remove();
 
-    const reply = document.createElement("div");
+    addMessage("assistant", data.response);
 
-    reply.className = "message assistant";
+    history.push({
+      role: "user",
+      content: question
+    });
 
-    reply.textContent =
-      getGreeting() +
-      " Soy NÉVIA. Estoy en desarrollo y pronto podré ayudarte con tus preguntas, proyectos e ideas.";
+    history.push({
+      role: "assistant",
+      content: data.response
+    });
 
-    messages.appendChild(reply);
+    history = history.slice(-8);
 
     chatGreeting.hidden = false;
 
-    busy = false;
+  } catch (error) {
 
-    sendButton.disabled = false;
+    if (currentGeneration !== generation) return;
 
-    scrollBottom();
+    working.remove();
 
-  }, 3000);
+    addMessage(
+      "assistant",
+      "Lo siento, no pude responder en este momento. Por favor, inténtalo nuevamente."
+    );
 
+  } finally {
+
+    clearTimeout(timeout);
+
+    if (currentGeneration === generation) {
+
+      clearInterval(dotsTimer);
+
+      working.remove();
+
+      busy = false;
+      sendButton.disabled = false;
+      controller = null;
+
+      scrollBottom();
+    }
+  }
 };
 
 const upcoming = {
@@ -687,9 +717,7 @@ const upcoming = {
 Object.entries(upcoming).forEach(([id, name]) => {
 
   document.getElementById(id).onclick = () => {
-
     alert(name + ": próximamente disponible.");
-
   };
 
 });
