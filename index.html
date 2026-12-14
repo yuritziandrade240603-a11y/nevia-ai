@@ -4,12 +4,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101116">
+
 <title>NÉVIA | YFA Technologies</title>
 
 <link rel="preload" as="image" href="saludo.gif">
 <link rel="preload" as="image" href="osito.gif">
 
 <style>
+
 :root {
   --bg: #101116;
   --panel: #191b25;
@@ -34,6 +37,10 @@ body.light {
 
 body {
   margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
   background: var(--bg);
   color: var(--text);
   font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
@@ -52,8 +59,10 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px;
+  padding: 17px;
+  gap: 10px;
   border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
 }
 
 .logo {
@@ -74,6 +83,7 @@ header {
   border: 0;
   background: transparent;
   font-size: 22px;
+  padding: 5px;
 }
 
 .pro {
@@ -81,15 +91,19 @@ header {
   color: #15111d;
   border: 0;
   border-radius: 20px;
-  padding: 8px 13px;
+  padding: 9px 13px;
   font-size: 11px;
   font-weight: bold;
 }
 
 main {
+  width: 100%;
   max-width: 720px;
-  margin: auto;
-  padding: 25px 20px 180px;
+  margin: 0 auto;
+  padding: 15px 18px;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .welcome {
@@ -98,68 +112,90 @@ main {
 
 .mascota {
   text-align: center;
-  margin: 5px auto 20px;
+  margin: 0 auto 8px;
 }
 
 .mascota img {
-  width: 190px;
-  height: 190px;
+  width: 145px;
+  height: 145px;
   object-fit: contain;
-  border-radius: 25px;
+  border-radius: 30px;
+  -webkit-mask-image: radial-gradient(
+    ellipse,
+    black 55%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(
+    ellipse,
+    black 55%,
+    transparent 76%
+  );
+}
+
+.mascota.compact img {
+  width: 75px;
+  height: 75px;
 }
 
 h1 {
-  font-size: 27px;
+  font-size: 25px;
   font-weight: 500;
-  letter-spacing: -1px;
+  letter-spacing: -.8px;
+  margin: 8px 0;
 }
 
 .subtitle {
   color: var(--muted);
-  font-size: 13px;
+  font-size: 14px;
   line-height: 1.6;
+  margin: 5px 0;
 }
 
 .cards {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 12px;
-  margin-top: 30px;
+  gap: 10px;
+  margin-top: 22px;
 }
 
 .option {
   text-align: left;
   background: var(--panel);
   border: 1px solid var(--border);
-  padding: 18px;
-  border-radius: 17px;
-  min-height: 100px;
+  padding: 13px;
+  border-radius: 16px;
+  min-height: 76px;
+  font-size: 13px;
 }
 
 .option span {
   display: block;
   color: var(--accent);
-  font-size: 25px;
-  margin-bottom: 12px;
+  font-size: 22px;
+  margin-bottom: 7px;
+}
+
+.option:hover {
+  border-color: var(--accent);
 }
 
 .composer {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
+  flex-shrink: 0;
   background: var(--bg);
-  padding: 12px 18px;
-  padding-bottom: max(15px, env(safe-area-inset-bottom));
+  padding: 10px 16px;
+  padding-bottom: max(
+    12px,
+    env(safe-area-inset-bottom)
+  );
 }
 
 .chatbox {
   max-width: 720px;
   margin: auto;
   border: 1px solid var(--border);
-  border-radius: 25px;
+  border-radius: 24px;
   background: var(--panel);
-  padding: 15px;
+  padding: 13px;
 }
 
 .chatbox input {
@@ -176,15 +212,15 @@ h1 {
   display: flex;
   align-items: center;
   gap: 15px;
-  margin-top: 10px;
+  margin-top: 6px;
 }
 
 .send {
   margin-left: auto;
   border: 0;
   border-radius: 50%;
-  width: 38px;
-  height: 38px;
+  width: 37px;
+  height: 37px;
   background: var(--accent);
   color: #15111d;
   font-size: 23px;
@@ -198,16 +234,17 @@ footer {
   text-align: center;
   color: var(--muted);
   font-size: 10px;
-  margin-top: 12px;
+  margin-top: 9px;
 }
 
 .message {
-  padding: 15px;
+  padding: 14px;
   border-radius: 18px;
-  margin: 15px 0;
+  margin: 13px 0;
   line-height: 1.6;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
+  font-size: 15px;
 }
 
 .user {
@@ -223,25 +260,35 @@ footer {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 15px;
+  padding: 10px;
 }
 
 .working img {
-  width: 150px;
-  height: 150px;
+  width: 105px;
+  height: 105px;
   object-fit: contain;
-  border-radius: 20px;
+  border-radius: 25px;
+  -webkit-mask-image: radial-gradient(
+    ellipse,
+    black 55%,
+    transparent 76%
+  );
+  mask-image: radial-gradient(
+    ellipse,
+    black 55%,
+    transparent 76%
+  );
 }
 
 .status {
   color: var(--accent);
-  font-size: 13px;
-  margin-top: 10px;
+  font-size: 12px;
+  margin-top: 6px;
 }
 
 .dots {
   display: inline-block;
-  width: 20px;
+  width: 18px;
   text-align: left;
 }
 
@@ -253,7 +300,7 @@ footer {
   width: 280px;
   background: var(--panel);
   border-right: 1px solid var(--border);
-  z-index: 10;
+  z-index: 20;
   padding: 25px;
   transition: left .3s;
 }
@@ -279,73 +326,102 @@ footer {
   background: transparent;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 </style>
 </head>
 
 <body>
 
 <aside class="sidebar" id="menu">
+
   <button class="close" id="closeMenu">✕</button>
+
   <h2>NÉVIA</h2>
+
   <button id="newChat">＋ Nuevo chat</button>
+
   <button id="historyButton">◷ Historial</button>
+
   <button id="settingsButton">⚙ Configuración</button>
+
   <button id="loginButton">♙ Iniciar sesión</button>
-  <button id="profileButton">♡ Mi nombre</button>
+
 </aside>
 
 <header>
-  <button class="icon" id="menuButton">☰</button>
+
+  <button class="icon" id="menuButton" aria-label="Menú">☰</button>
 
   <div class="logo">
     NÉVIA
     <span>BY YFA TECHNOLOGIES</span>
   </div>
 
-  <button class="icon" id="themeButton">☼</button>
+  <button class="icon" id="themeButton" aria-label="Cambiar tema">☼</button>
+
   <button class="pro" id="proButton">PRO ✧</button>
+
 </header>
 
-<main>
+<main id="main">
 
-<div class="mascota" id="greeting">
-  <img src="saludo.gif" alt="Osito saludando">
-</div>
+  <section class="welcome" id="welcome">
 
-<section class="welcome" id="welcome">
+    <div class="mascota">
 
-  <h1>Todo comienza con una idea.</h1>
+      <img
+        src="saludo.gif"
+        alt="Osito de NÉVIA saludando"
+      >
 
-  <p class="subtitle">
-    Tu inteligencia. Tu mundo. Tus posibilidades.
-  </p>
+    </div>
 
-  <div class="cards">
+    <h1 id="greetingTitle">¡Hola!</h1>
 
-    <button class="option" data-prompt="Ayúdame a crear una imagen">
-      <span>✧</span>
-      Crear imágenes
-    </button>
+    <p class="subtitle">
+      ¿En qué puedo ayudarte hoy?
+    </p>
 
-    <button class="option" data-prompt="Ayúdame a estudiar">
-      <span>◇</span>
-      Aprender y estudiar
-    </button>
+    <div class="cards">
 
-    <button class="option" data-prompt="Ayúdame con mi negocio">
-      <span>↗</span>
-      Negocios y proyectos
-    </button>
+      <button class="option"
+        data-prompt="Ayúdame a crear una imagen">
+        <span>✧</span>
+        Crear imágenes
+      </button>
 
-    <button class="option" data-prompt="Ayúdame a escribir">
-      <span>▤</span>
-      Escribir y crear
-    </button>
+      <button class="option"
+        data-prompt="Ayúdame a estudiar">
+        <span>◇</span>
+        Aprender y estudiar
+      </button>
+
+      <button class="option"
+        data-prompt="Ayúdame con mi negocio">
+        <span>↗</span>
+        Negocios y proyectos
+      </button>
+
+      <button class="option"
+        data-prompt="Ayúdame a escribir">
+        <span>▤</span>
+        Escribir y crear
+      </button>
+
+    </div>
+
+  </section>
+
+  <div id="messages"></div>
+
+  <div class="mascota compact" id="chatGreeting" hidden>
+
+    <img src="saludo.gif" alt="Osito saludando">
 
   </div>
-</section>
-
-<div id="messages"></div>
 
 </main>
 
@@ -357,17 +433,18 @@ footer {
       id="prompt"
       placeholder="Pregúntale a NÉVIA..."
       autocomplete="off"
+      aria-label="Escribe tu pregunta"
     >
 
     <div class="tools">
 
-      <button type="button" class="icon" id="attach">＋</button>
+      <button type="button" class="icon" id="attach" aria-label="Adjuntar">＋</button>
 
-      <button type="button" class="icon" id="search">◎</button>
+      <button type="button" class="icon" id="search" aria-label="Buscar">◎</button>
 
-      <button type="button" class="icon" id="voice">♩</button>
+      <button type="button" class="icon" id="voice" aria-label="Voz">♩</button>
 
-      <button type="submit" class="send" id="sendButton">↑</button>
+      <button type="submit" class="send" id="sendButton" aria-label="Enviar">↑</button>
 
     </div>
 
@@ -385,10 +462,9 @@ const menu = document.getElementById("menu");
 const input = document.getElementById("prompt");
 const welcome = document.getElementById("welcome");
 const messages = document.getElementById("messages");
-const greeting = document.getElementById("greeting");
+const main = document.getElementById("main");
+const chatGreeting = document.getElementById("chatGreeting");
 const sendButton = document.getElementById("sendButton");
-
-let accountName = localStorage.getItem("neviaName") || "YFA";
 
 let busy = false;
 let responseTimer;
@@ -397,32 +473,69 @@ let dotsTimer;
 const typingImage = new Image();
 typingImage.src = "osito.gif";
 
+function getGreeting() {
+
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 12) {
+    return "¡Hola, buenos días!";
+  }
+
+  if (hour >= 12 && hour < 19) {
+    return "¡Hola, buenas tardes!";
+  }
+
+  return "¡Hola, buenas noches!";
+
+}
+
+function updateGreeting() {
+
+  document.getElementById("greetingTitle").textContent =
+    getGreeting();
+
+}
+
+updateGreeting();
+
+setInterval(updateGreeting, 60000);
+
+function scrollBottom() {
+
+  main.scrollTop = main.scrollHeight;
+
+}
+
 document.getElementById("menuButton").onclick = () => {
+
   menu.classList.toggle("open");
+
 };
 
 document.getElementById("closeMenu").onclick = () => {
+
   menu.classList.remove("open");
+
 };
 
 document.getElementById("themeButton").onclick = () => {
+
   document.body.classList.toggle("light");
-};
 
-document.getElementById("profileButton").onclick = () => {
-
-  const name = window.prompt(
-    "¿Cómo quieres que te llamemos?",
-    accountName
+  localStorage.setItem(
+    "neviaTheme",
+    document.body.classList.contains("light")
+      ? "light"
+      : "dark"
   );
 
-  if (name && name.trim()) {
-    accountName = name.trim().slice(0, 40);
-    localStorage.setItem("neviaName", accountName);
-  }
-
-  menu.classList.remove("open");
 };
+
+if (localStorage.getItem("neviaTheme") === "light") {
+
+  document.body.classList.add("light");
+
+}
 
 document.getElementById("newChat").onclick = () => {
 
@@ -430,22 +543,33 @@ document.getElementById("newChat").onclick = () => {
   clearInterval(dotsTimer);
 
   busy = false;
+
   sendButton.disabled = false;
 
   messages.innerHTML = "";
-  welcome.style.display = "block";
-  greeting.style.display = "block";
+
+  welcome.hidden = false;
+
+  chatGreeting.hidden = true;
+
   menu.classList.remove("open");
 
   input.value = "";
+
+  updateGreeting();
+
+  main.scrollTop = 0;
 
 };
 
 document.querySelectorAll(".option").forEach(button => {
 
   button.onclick = () => {
+
     input.value = button.dataset.prompt;
+
     input.focus();
+
   };
 
 });
@@ -459,14 +583,17 @@ document.getElementById("chatForm").onsubmit = event => {
   if (!question || busy) return;
 
   busy = true;
+
   sendButton.disabled = true;
 
-  welcome.style.display = "none";
-  greeting.style.display = "none";
+  welcome.hidden = true;
+
+  chatGreeting.hidden = true;
 
   const userMessage = document.createElement("div");
 
   userMessage.className = "message user";
+
   userMessage.textContent = question;
 
   messages.appendChild(userMessage);
@@ -474,41 +601,53 @@ document.getElementById("chatForm").onsubmit = event => {
   input.value = "";
 
   const working = document.createElement("div");
+
   working.className = "working";
 
   const bear = document.createElement("img");
+
   bear.src = "osito.gif";
+
   bear.alt = "Osito escribiendo";
 
   const status = document.createElement("div");
+
   status.className = "status";
+
   status.setAttribute("role", "status");
-  status.textContent = accountName + " está trabajando";
+
+  status.textContent = "NÉVIA está trabajando";
 
   const dots = document.createElement("span");
+
   dots.className = "dots";
+
   dots.textContent = "...";
 
   status.appendChild(dots);
+
   working.appendChild(bear);
+
   working.appendChild(status);
+
   messages.appendChild(working);
 
   let count = 0;
 
   dotsTimer = setInterval(() => {
+
     count = (count + 1) % 4;
+
     dots.textContent = ".".repeat(count);
+
   }, 350);
 
-  working.scrollIntoView({
-    behavior: "smooth",
-    block: "center"
-  });
+  scrollBottom();
 
   responseTimer = setTimeout(() => {
 
     clearInterval(dotsTimer);
+
     working.remove();
 
     const reply = document.createElement("div");
@@ -516,25 +655,25 @@ document.getElementById("chatForm").onsubmit = event => {
     reply.className = "message assistant";
 
     reply.textContent =
-      "¡Hola, " + accountName + "! Soy NÉVIA. Estoy en desarrollo y pronto podré ayudarte con tus preguntas, proyectos e ideas.";
+      getGreeting() +
+      " Soy NÉVIA. Estoy en desarrollo y pronto podré ayudarte con tus preguntas, proyectos e ideas.";
 
     messages.appendChild(reply);
 
-    greeting.style.display = "block";
+    chatGreeting.hidden = false;
 
     busy = false;
+
     sendButton.disabled = false;
 
-    reply.scrollIntoView({
-      behavior: "smooth",
-      block: "center"
-    });
+    scrollBottom();
 
-  }, 4000);
+  }, 3000);
 
 };
 
 const upcoming = {
+
   proButton: "NÉVIA PRO",
   historyButton: "Historial",
   settingsButton: "Configuración",
@@ -542,12 +681,15 @@ const upcoming = {
   attach: "Archivos adjuntos",
   search: "Búsqueda en internet",
   voice: "Modo de voz"
+
 };
 
 Object.entries(upcoming).forEach(([id, name]) => {
 
   document.getElementById(id).onclick = () => {
+
     alert(name + ": próximamente disponible.");
+
   };
 
 });
