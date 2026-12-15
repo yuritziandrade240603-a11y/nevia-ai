@@ -715,11 +715,12 @@ document.getElementById("prompt").placeholder =
 
     working.remove();
 
-    addMessage(
-      "assistant",
-      "Lo siento, no pude responder en este momento. Por favor, inténtalo nuevamente."
-    );
+    console.error("Error NÉVIA:", error);
 
+addMessage(
+  "assistant",
+  "Error: " + error.message
+);
   } finally {
 
     clearTimeout(timeout);
