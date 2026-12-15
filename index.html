@@ -1,18 +1,15 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101116">
-
 <title>NÉVIA | YFA Technologies</title>
 
 <link rel="preload" as="image" href="saludo.gif">
 <link rel="preload" as="image" href="osito.gif">
 
 <style>
-
 :root {
   --bg: #101116;
   --panel: #191b25;
@@ -46,7 +43,7 @@ body {
   font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
 }
 
-button, input {
+button, input, textarea {
   font: inherit;
 }
 
@@ -104,6 +101,7 @@ main {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .welcome {
@@ -120,21 +118,8 @@ main {
   height: 145px;
   object-fit: contain;
   border-radius: 30px;
-  -webkit-mask-image: radial-gradient(
-    ellipse,
-    black 55%,
-    transparent 76%
-  );
-  mask-image: radial-gradient(
-    ellipse,
-    black 55%,
-    transparent 76%
-  );
-}
-
-.mascota.compact img {
-  width: 75px;
-  height: 75px;
+  -webkit-mask-image: radial-gradient(ellipse, black 55%, transparent 76%);
+  mask-image: radial-gradient(ellipse, black 55%, transparent 76%);
 }
 
 h1 {
@@ -183,10 +168,7 @@ h1 {
   flex-shrink: 0;
   background: var(--bg);
   padding: 10px 16px;
-  padding-bottom: max(
-    12px,
-    env(safe-area-inset-bottom)
-  );
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
 }
 
 .chatbox {
@@ -198,14 +180,24 @@ h1 {
   padding: 13px;
 }
 
-.chatbox input {
+.chatbox textarea {
+  display: block;
   width: 100%;
+  min-height: 38px;
+  max-height: 120px;
   border: 0;
+  resize: none;
   background: transparent;
   color: var(--text);
   outline: none;
   font-size: 16px;
+  line-height: 22px;
   padding: 8px 0;
+  overflow-y: auto;
+}
+
+.chatbox textarea::placeholder {
+  color: var(--muted);
 }
 
 .tools {
@@ -256,6 +248,17 @@ footer {
   border: 1px solid var(--border);
 }
 
+.message img {
+  display: block;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 420px;
+  object-fit: contain;
+  border-radius: 14px;
+  margin-bottom: 10px;
+}
+
 .working {
   display: flex;
   flex-direction: column;
@@ -268,16 +271,8 @@ footer {
   height: 105px;
   object-fit: contain;
   border-radius: 25px;
-  -webkit-mask-image: radial-gradient(
-    ellipse,
-    black 55%,
-    transparent 76%
-  );
-  mask-image: radial-gradient(
-    ellipse,
-    black 55%,
-    transparent 76%
-  );
+  -webkit-mask-image: radial-gradient(ellipse, black 55%, transparent 76%);
+  mask-image: radial-gradient(ellipse, black 55%, transparent 76%);
 }
 
 .status {
@@ -326,33 +321,52 @@ footer {
   background: transparent;
 }
 
+#imagePreview {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  margin: 5px 0 10px;
+}
+
+#previewImage {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+#removeImage {
+  position: absolute;
+  top: -5px;
+  right: -5px;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--accent);
+  border-radius: 50%;
+  width: 25px;
+  height: 25px;
+  font-size: 18px;
+  padding: 0;
+}
+
 [hidden] {
   display: none !important;
 }
-
 </style>
 </head>
 
 <body>
 
 <aside class="sidebar" id="menu">
-
   <button class="close" id="closeMenu">✕</button>
-
   <h2>NÉVIA</h2>
-
   <button id="newChat">＋ Nuevo chat</button>
-
   <button id="historyButton">◷ Historial</button>
-
   <button id="settingsButton">⚙ Configuración</button>
-
   <button id="loginButton">♙ Iniciar sesión</button>
-
 </aside>
 
 <header>
-
   <button class="icon" id="menuButton" aria-label="Menú">☰</button>
 
   <div class="logo">
@@ -361,22 +375,14 @@ footer {
   </div>
 
   <button class="icon" id="themeButton" aria-label="Cambiar tema">☼</button>
-
   <button class="pro" id="proButton">PRO ✧</button>
-
 </header>
 
 <main id="main">
 
   <section class="welcome" id="welcome">
-
     <div class="mascota">
-
-      <img
-        src="saludo.gif"
-        alt="Osito de NÉVIA saludando"
-      >
-
+      <img src="saludo.gif" alt="Osito de NÉVIA saludando">
     </div>
 
     <h1 id="greetingTitle">¡Hola!</h1>
@@ -386,66 +392,60 @@ footer {
     </p>
 
     <div class="cards">
-
-      <button class="option"
-        data-prompt="Ayúdame a crear una imagen">
+      <button class="option" data-prompt="Ayúdame a crear una imagen">
         <span>✧</span>
         Crear imágenes
       </button>
 
-      <button class="option"
-        data-prompt="Ayúdame a estudiar">
+      <button class="option" data-prompt="Ayúdame a estudiar">
         <span>◇</span>
         Aprender y estudiar
       </button>
 
-      <button class="option"
-        data-prompt="Ayúdame con mi negocio">
+      <button class="option" data-prompt="Ayúdame con mi negocio">
         <span>↗</span>
         Negocios y proyectos
       </button>
 
-      <button class="option"
-        data-prompt="Ayúdame a escribir">
+      <button class="option" data-prompt="Ayúdame a escribir">
         <span>▤</span>
         Escribir y crear
       </button>
-
     </div>
-
   </section>
 
-  <div id="messages"></div>
-
-  <div class="mascota compact" id="chatGreeting" hidden>
-
-    <img src="saludo.gif" alt="Osito saludando">
-
-  </div>
+  <div id="messages" aria-live="polite"></div>
 
 </main>
 
 <div class="composer">
 
-  <form class="chatbox" id="chatForm">
+  <form class="chatbox" id="chatForm" autocomplete="off">
 
-    <input
+    <div id="imagePreview" hidden>
+      <img id="previewImage" alt="Imagen adjunta">
+      <button type="button" id="removeImage" aria-label="Quitar imagen">×</button>
+    </div>
+
+    <textarea
       id="prompt"
+      rows="1"
       placeholder="Pregúntale a NÉVIA..."
       autocomplete="off"
       aria-label="Escribe tu pregunta"
-    >
+    ></textarea>
 
     <div class="tools">
 
       <button type="button" class="icon" id="attach" aria-label="Adjuntar">＋</button>
-<input
-  type="file"
-  id="fileInput"
-  accept="image/*,.pdf,.doc,.docx,.txt,.xlsx,.csv"
-  multiple
-  hidden
->
+
+      <input
+        type="file"
+        id="fileInput"
+        accept="image/jpeg,image/png,image/webp"
+        hidden
+      >
+
       <button type="button" class="icon" id="search" aria-label="Buscar">◎</button>
 
       <button type="button" class="icon" id="voice" aria-label="Voz">♩</button>
@@ -453,7 +453,6 @@ footer {
       <button type="submit" class="send" id="sendButton" aria-label="Enviar">↑</button>
 
     </div>
-
   </form>
 
   <footer>
@@ -466,22 +465,26 @@ footer {
 
 const API = "https://nevia-ai.yuritziandrade240603.workers.dev/";
 
-const menu = document.getElementById("menu");
-const input = document.getElementById("prompt");
-const welcome = document.getElementById("welcome");
-const messages = document.getElementById("messages");
-const main = document.getElementById("main");
-const chatGreeting = document.getElementById("chatGreeting");
-const sendButton = document.getElementById("sendButton");
+const $ = id => document.getElementById(id);
+
+const menu = $("menu");
+const input = $("prompt");
+const welcome = $("welcome");
+const messages = $("messages");
+const main = $("main");
+const sendButton = $("sendButton");
+const fileInput = $("fileInput");
+const imagePreview = $("imagePreview");
+const previewImage = $("previewImage");
+const chatForm = $("chatForm");
 
 let busy = false;
 let history = [];
 let controller = null;
 let generation = 0;
-let dotsTimer;
-
-const typingImage = new Image();
-typingImage.src = "osito.gif";
+let selectedImage = null;
+let attachmentVersion = 0;
+let readingImage = false;
 
 function getGreeting() {
   const hour = new Date().getHours();
@@ -498,35 +501,58 @@ function getGreeting() {
 }
 
 function updateGreeting() {
-  document.getElementById("greetingTitle").textContent =
-    getGreeting();
+  $("greetingTitle").textContent = getGreeting();
 }
 
 updateGreeting();
 setInterval(updateGreeting, 60000);
 
 function scrollBottom() {
-  main.scrollTop = main.scrollHeight;
+  requestAnimationFrame(() => {
+    main.scrollTop = main.scrollHeight;
+  });
+}
+
+function resizeInput() {
+  input.style.height = "auto";
+  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+}
+
+function updateSendButton() {
+  sendButton.disabled = busy || readingImage;
+}
+
+input.addEventListener("input", resizeInput);
+
+function clearAttachment() {
+  attachmentVersion++;
+  readingImage = false;
+  selectedImage = null;
+  fileInput.value = "";
+  previewImage.removeAttribute("src");
+  imagePreview.hidden = true;
+  input.placeholder = "Pregúntale a NÉVIA...";
+  updateSendButton();
+}
+
+function clearComposer() {
+  chatForm.reset();
+  input.value = "";
+  input.style.height = "38px";
+  clearAttachment();
 }
 
 function addMessage(role, content, image = null) {
+
   const message = document.createElement("div");
   message.className = "message " + role;
 
   if (image) {
     const photo = document.createElement("img");
     photo.src = image;
-    photo.alt = "Imagen adjunta";
-
-    photo.style.cssText = `
-      display: block;
-      width: 100%;
-      max-width: 260px;
-      max-height: 320px;
-      object-fit: contain;
-      border-radius: 14px;
-      margin-bottom: 10px;
-    `;
+    photo.alt = role === "user"
+      ? "Imagen adjunta"
+      : "Imagen de NÉVIA";
 
     photo.onload = scrollBottom;
     message.appendChild(photo);
@@ -539,96 +565,196 @@ function addMessage(role, content, image = null) {
   messages.appendChild(message);
 
   scrollBottom();
+
+  return message;
 }
 
-document.getElementById("menuButton").onclick = () => {
+$("menuButton").onclick = () => {
   menu.classList.toggle("open");
 };
 
-document.getElementById("closeMenu").onclick = () => {
+$("closeMenu").onclick = () => {
   menu.classList.remove("open");
 };
 
-document.getElementById("themeButton").onclick = () => {
+$("themeButton").onclick = () => {
+
   document.body.classList.toggle("light");
 
-  localStorage.setItem(
-    "neviaTheme",
-    document.body.classList.contains("light")
-      ? "light"
-      : "dark"
-  );
+  try {
+    localStorage.setItem(
+      "neviaTheme",
+      document.body.classList.contains("light")
+        ? "light"
+        : "dark"
+    );
+  } catch (error) {}
 };
 
-if (localStorage.getItem("neviaTheme") === "light") {
-  document.body.classList.add("light");
-}
+try {
+  if (localStorage.getItem("neviaTheme") === "light") {
+    document.body.classList.add("light");
+  }
+} catch (error) {}
 
-document.getElementById("newChat").onclick = () => {
+$("newChat").onclick = () => {
 
   generation++;
 
-  if (controller) controller.abort();
+  if (controller) {
+    controller.abort();
+  }
 
-  clearInterval(dotsTimer);
-
+  controller = null;
   history = [];
   busy = false;
 
-  sendButton.disabled = false;
-  messages.innerHTML = "";
+  clearComposer();
+
+  messages.replaceChildren();
   welcome.hidden = false;
-  chatGreeting.hidden = true;
 
   menu.classList.remove("open");
 
-  input.value = "";
   updateGreeting();
+  updateSendButton();
+
   main.scrollTop = 0;
 };
 
 document.querySelectorAll(".option").forEach(button => {
+
   button.onclick = () => {
     input.value = button.dataset.prompt;
+    resizeInput();
     input.focus();
   };
+
 });
 
-document.getElementById("chatForm").onsubmit = async event => {
+$("attach").onclick = () => {
+  fileInput.click();
+};
+
+$("removeImage").onclick = clearAttachment;
+
+fileInput.onchange = () => {
+
+  const file = fileInput.files[0];
+
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    alert("Selecciona una imagen JPG, PNG o WEBP.");
+    fileInput.value = "";
+    return;
+  }
+
+  if (file.size > 5000000) {
+    alert("La imagen debe pesar menos de 5 MB.");
+    fileInput.value = "";
+    return;
+  }
+
+  const currentAttachment = ++attachmentVersion;
+
+  readingImage = true;
+  updateSendButton();
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+
+    if (currentAttachment !== attachmentVersion) return;
+
+    selectedImage = reader.result;
+    previewImage.src = selectedImage;
+    imagePreview.hidden = false;
+
+    input.placeholder = "Imagen adjunta. Escribe tu pregunta...";
+
+    readingImage = false;
+    updateSendButton();
+  };
+
+  reader.onerror = () => {
+
+    if (currentAttachment !== attachmentVersion) return;
+
+    clearAttachment();
+    alert("No se pudo leer la imagen.");
+  };
+
+  reader.readAsDataURL(file);
+};
+
+input.addEventListener("keydown", event => {
+
+  if (
+    event.key === "Enter" &&
+    !event.shiftKey &&
+    !event.isComposing
+  ) {
+    event.preventDefault();
+
+    if (!busy && !readingImage) {
+      chatForm.requestSubmit();
+    }
+  }
+
+});
+
+chatForm.onsubmit = async event => {
 
   event.preventDefault();
 
+  if (busy || readingImage) return;
+
   const question = input.value.trim();
 
-  if (!question || busy) return;
+  if (!question && !selectedImage) return;
 
   if (question.length > 4000) {
     alert("Tu mensaje es demasiado largo.");
     return;
   }
 
+  // Guardar una copia independiente de la solicitud.
+  const sentImage = selectedImage;
+
+  const sentQuestion = question || "Describe esta imagen.";
+
+  const sentHistory = history.slice(-8);
+
+  const normalized = sentQuestion
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+
+  const editImage = Boolean(sentImage) &&
+    /\b(edita|editame|modifica|modificame|cambia|cambiame|quita|quitame|pon|ponme|agrega|anade|mejora|haz|hazme|arregla|arreglame|retoca|elimina|corrige|maquilla|maquillame|ajusta|transforma|conserva|reduce|aumenta|balayage)\b/.test(normalized);
+
+  const generateImage = !sentImage &&
+    /\b(crea|creame|genera|generame|dibuja|haz|hazme|disena|disename)\b/.test(normalized) &&
+    /\b(imagen|imagenes|foto|fotografia|dibujo|ilustracion|logo|retrato)\b/.test(normalized);
+
   busy = true;
-  sendButton.disabled = true;
 
   const currentGeneration = ++generation;
 
-  controller = new AbortController();
-  const currentController = controller;
+  const currentController = new AbortController();
+
+  controller = currentController;
+
+  // Limpiar inmediatamente la barra de escritura.
+  clearComposer();
 
   welcome.hidden = true;
-  chatGreeting.hidden = true;
 
-  const sentImage = selectedImage;
+  // Mostrar la solicitud dentro de la conversación.
+  addMessage("user", sentQuestion, sentImage);
 
-addMessage("user", question, sentImage);
-
-input.value = "";
-input.style.height = "";
-  selectedImage = null;
-fileInput.value = "";
-document.getElementById("imagePreview")?.remove();
-document.getElementById("prompt").placeholder =
-  "Pregúntale a NÉVIA...";
+  // Mostrar el osito mientras se procesa.
   const working = document.createElement("div");
   working.className = "working";
 
@@ -652,7 +778,7 @@ document.getElementById("prompt").placeholder =
 
   let count = 0;
 
-  dotsTimer = setInterval(() => {
+  const dotsTimer = setInterval(() => {
     count = (count + 1) % 4;
     dots.textContent = ".".repeat(count);
   }, 350);
@@ -661,57 +787,65 @@ document.getElementById("prompt").placeholder =
 
   const timeout = setTimeout(() => {
     currentController.abort();
-  }, 60000);
+  }, 120000);
 
   try {
 
     const response = await fetch(API, {
+
       method: "POST",
 
       headers: {
         "Content-Type": "application/json"
       },
 
-     body: JSON.stringify({
-  message: question,
-  history: history.slice(-8),
-  image: sentlmage,
-  generateImage: !sentImage && /^(crea|créame|genera|genérame|dibuja|hazme)\b/i.test(question.trim()) && /\b(imagen|foto|fotografía|dibujo|ilustración)\b/i.test(question),
-  editImage: !!sentlmage && /^(edita|edítame|modifica|modifícame|cambia|cámbiame|quita|quítame|pon|ponme|agrega|añade|mejora|haz|hazme|arregla|arréglame|retoca|elimina|corrige|maquilla|maquíllame)\b/i.test(question.trim())
-}),
-       
-    
+      body: JSON.stringify({
+        message: sentQuestion,
+        history: sentHistory,
+        image: sentImage,
+        generateImage: generateImage,
+        editImage: editImage
+      }),
 
       signal: currentController.signal
+
     });
 
     const data = await response.json();
 
-    if (!response.ok ||
-        typeof data.response !== "string" ||
-        !data.response.trim()) {
-      throw new Error(data.error || "Respuesta inválida");
+    if (!response.ok) {
+      throw new Error(data.error || "No se pudo completar la solicitud.");
+    }
+
+    if (
+      !data.image &&
+      (typeof data.response !== "string" || !data.response.trim())
+    ) {
+      throw new Error("Respuesta inválida.");
     }
 
     if (currentGeneration !== generation) return;
 
     working.remove();
 
-addMessage("assistant", data.response, data.image || null);
+    const answer =
+      typeof data.response === "string" && data.response.trim()
+        ? data.response
+        : "Aquí tienes tu imagen. 💜";
+
+    addMessage("assistant", answer, data.image || null);
 
     history.push({
       role: "user",
-      content: question
+      content: sentQuestion
     });
 
     history.push({
       role: "assistant",
-      content: data.response
+      content: answer
     });
 
     history = history.slice(-8);
-
-    chatGreeting.hidden = false;
 
   } catch (error) {
 
@@ -721,142 +855,51 @@ addMessage("assistant", data.response, data.image || null);
 
     console.error("Error NÉVIA:", error);
 
-addMessage(
-  "assistant",
-  "Error: " + error.message
-);
+    addMessage(
+      "assistant",
+      error.name === "AbortError"
+        ? "La solicitud tardó demasiado. Inténtalo nuevamente. 💜"
+        : "No pude completar tu solicitud. " + error.message
+    );
+
   } finally {
 
     clearTimeout(timeout);
+    clearInterval(dotsTimer);
+
+    working.remove();
 
     if (currentGeneration === generation) {
 
-      clearInterval(dotsTimer);
-
-      working.remove();
-
       busy = false;
-      sendButton.disabled = false;
       controller = null;
 
+      updateSendButton();
       scrollBottom();
     }
-  }
-};
-const fileInput = document.getElementById("fileInput");
 
-document.getElementById("attach").onclick = () => {
-  fileInput.click();
-};
-
-let selectedImage = null;
-
-fileInput.onchange = () => {
-  const file = fileInput.files[0];
-
-  if (!file) return;
-
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
-    alert("Selecciona una imagen JPG, PNG o WEBP.");
-    fileInput.value = "";
-    return;
   }
 
-  if (file.size > 5000000) {
-    alert("La imagen debe pesar menos de 5 MB.");
-    fileInput.value = "";
-    return;
-  }
-
-  const reader = new FileReader();
-
- reader.onload = () => {
-  selectedImage = reader.result;
-
-  const input = document.getElementById("prompt");
-
-  document.getElementById("imagePreview")?.remove();
-
-  const preview = document.createElement("div");
-  preview.id = "imagePreview";
-
-  preview.style.cssText = `
-    position: relative;
-    width: 90px;
-    height: 90px;
-    margin: 10px;
-  `;
-
-  const img = document.createElement("img");
-  img.src = selectedImage;
-
-  img.style.cssText = `
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    border-radius: 12px;
-  `;
-
-  const remove = document.createElement("button");
-  remove.type = "button";
-  remove.textContent = "×";
-  remove.setAttribute("aria-label", "Quitar imagen");
-
-  remove.style.cssText = `
-    position: absolute;
-    top: -5px;
-    right: -5px;
-    background: #191b25;
-    color: white;
-    border: 1px solid #b4a0fa;
-    border-radius: 50%;
-    width: 25px;
-    height: 25px;
-    cursor: pointer;
-    font-size: 18px;
-  `;
-
-  remove.onclick = () => {
-    selectedImage = null;
-    fileInput.value = "";
-    preview.remove();
-    input.placeholder = "Pregúntale a NÉVIA...";
-  };
-
-  preview.appendChild(img);
-  preview.appendChild(remove);
-  input.before(preview);
-
-  input.placeholder = "Imagen adjunta. Escribe tu pregunta...";
-  input.focus();
 };
 
-  reader.onerror = () => {
-    selectedImage = null;
-    alert("No se pudo leer la imagen.");
-  };
-
-  reader.readAsDataURL(file);
-};
 const upcoming = {
-
   proButton: "NÉVIA PRO",
   historyButton: "Historial",
   settingsButton: "Configuración",
   loginButton: "Inicio de sesión",
-  
   search: "Búsqueda en internet",
   voice: "Modo de voz"
-
 };
 
 Object.entries(upcoming).forEach(([id, name]) => {
 
-  document.getElementById(id).onclick = () => {
+  $(id).onclick = () => {
     alert(name + ": próximamente disponible.");
   };
 
 });
+
+updateSendButton();
 
 </script>
 
