@@ -281,12 +281,6 @@ footer {
   margin-top: 6px;
 }
 
-.dots {
-  display: inline-block;
-  width: 18px;
-  text-align: left;
-}
-
 .sidebar {
   position: fixed;
   top: 0;
@@ -322,10 +316,17 @@ footer {
 }
 
 #imagePreview {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 5px 0 12px;
+}
+
+.previewThumb {
   position: relative;
-  width: 90px;
-  height: 90px;
-  margin: 5px 0 10px;
+  width: 85px;
+  height: 85px;
+  flex-shrink: 0;
 }
 
 #previewImage {
@@ -333,6 +334,7 @@ footer {
   height: 100%;
   object-fit: cover;
   border-radius: 12px;
+  cursor: pointer;
 }
 
 #removeImage {
@@ -347,6 +349,141 @@ footer {
   height: 25px;
   font-size: 18px;
   padding: 0;
+}
+
+.selectZone {
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  border-radius: 12px;
+  padding: 10px 13px;
+  font-size: 13px;
+}
+
+#zoneStatus {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+/* EDITOR DE FOTOGRAFÍAS */
+
+.editor {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+  overflow-y: auto;
+}
+
+.editorHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.editorHeader h2 {
+  font-size: 19px;
+  font-weight: 500;
+}
+
+.editorInfo {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.editorStage {
+  flex: 1;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 8px 0;
+}
+
+.canvasWrap {
+  position: relative;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+#originalCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+#paintCanvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: crosshair;
+}
+
+.editorTools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.editorTools button {
+  flex: 1;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px;
+  font-size: 13px;
+}
+
+.editorTools button.active {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.brushControl {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.brushControl input {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.saveZone {
+  background: var(--accent);
+  color: #15111d;
+  border: 0;
+  border-radius: 14px;
+  padding: 14px;
+  width: 100%;
+  font-weight: 600;
+  margin-top: 12px;
+}
+
+.saveZone:disabled {
+  opacity: .4;
+}
+
+.downloadImage {
+  display: inline-block;
+  color: var(--accent);
+  text-decoration: none;
+  font-size: 13px;
+  margin-top: 10px;
 }
 
 [hidden] {
@@ -381,6 +518,7 @@ footer {
 <main id="main">
 
   <section class="welcome" id="welcome">
+
     <div class="mascota">
       <img src="saludo.gif" alt="Osito de NÉVIA saludando">
     </div>
@@ -392,6 +530,7 @@ footer {
     </p>
 
     <div class="cards">
+
       <button class="option" data-prompt="Ayúdame a crear una imagen">
         <span>✧</span>
         Crear imágenes
@@ -403,7 +542,7 @@ footer {
       </button>
 
       <button class="option" data-prompt="Ayúdame con mi negocio">
-        <span>↗</span>
+        <span>↗️</span>
         Negocios y proyectos
       </button>
 
@@ -411,6 +550,7 @@ footer {
         <span>▤</span>
         Escribir y crear
       </button>
+
     </div>
   </section>
 
@@ -423,8 +563,27 @@ footer {
   <form class="chatbox" id="chatForm" autocomplete="off">
 
     <div id="imagePreview" hidden>
-      <img id="previewImage" alt="Imagen adjunta">
-      <button type="button" id="removeImage" aria-label="Quitar imagen">×</button>
+
+      <div class="previewThumb">
+
+        <img id="previewImage" alt="Imagen adjunta">
+
+        <button type="button" id="removeImage" aria-label="Quitar imagen">×</button>
+
+      </div>
+
+      <div>
+
+        <button type="button" class="selectZone" id="selectZone">
+          ✎ Seleccionar zona
+        </button>
+
+        <div id="zoneStatus">
+          Edición de fotografía
+        </div>
+
+      </div>
+
     </div>
 
     <textarea
@@ -461,6 +620,62 @@ footer {
 
 </div>
 
+<!-- EDITOR DE ZONAS -->
+
+<section class="editor" id="imageEditor" role="dialog" aria-modal="true" aria-label="Editar fotografía" hidden>
+
+  <div class="editorHeader">
+    <h2>Editar fotografía</h2>
+    <button type="button" class="icon" id="closeEditor">✕</button>
+  </div>
+
+  <p class="editorInfo">
+    Pinta únicamente la zona que deseas modificar.
+    Las partes que no marques se conservarán de la fotografía original.
+  </p>
+
+  <div class="editorStage" id="editorStage">
+
+    <div class="canvasWrap" id="canvasWrap">
+
+      <canvas id="originalCanvas"></canvas>
+
+      <canvas id="paintCanvas"></canvas>
+
+    </div>
+
+  </div>
+
+  <div class="editorTools">
+
+    <button type="button" id="brushButton" class="active">
+      ✎ Brocha
+    </button>
+
+    <button type="button" id="eraserButton">
+      ◇ Borrador
+    </button>
+
+    <button type="button" id="clearZone">
+      Limpiar
+    </button>
+
+  </div>
+
+  <div class="brushControl">
+
+    <span>Tamaño</span>
+
+    <input type="range" id="brushSize" min="5" max="100" value="35">
+
+  </div>
+
+  <button type="button" class="saveZone" id="saveZone">
+    Guardar selección
+  </button>
+
+</section>
+
 <script>
 
 const API = "https://nevia-ai.yuritziandrade240603.workers.dev/";
@@ -478,15 +693,54 @@ const imagePreview = $("imagePreview");
 const previewImage = $("previewImage");
 const chatForm = $("chatForm");
 
+const imageEditor = $("imageEditor");
+const originalCanvas = $("originalCanvas");
+const paintCanvas = $("paintCanvas");
+
+const originalCtx = originalCanvas.getContext("2d");
+const paintCtx = paintCanvas.getContext("2d");
+
+const maskCanvas = document.createElement("canvas");
+const maskCtx = maskCanvas.getContext("2d", {
+  willReadFrequently: true
+});
+
 let busy = false;
 let history = [];
 let controller = null;
 let generation = 0;
+
 let selectedImage = null;
+let selectedMask = null;
+
 let attachmentVersion = 0;
 let readingImage = false;
 
+let drawing = false;
+let activePointer = null;
+let lastPoint = null;
+let erasing = false;
+
+function loadImage(source) {
+
+  return new Promise((resolve, reject) => {
+
+    const image = new Image();
+
+    image.onload = () => resolve(image);
+
+    image.onerror = () => reject(
+      new Error("No se pudo abrir la imagen.")
+    );
+
+    image.src = source;
+
+  });
+
+}
+
 function getGreeting() {
+
   const hour = new Date().getHours();
 
   if (hour >= 5 && hour < 12) {
@@ -498,6 +752,7 @@ function getGreeting() {
   }
 
   return "¡Hola, buenas noches!";
+
 }
 
 function updateGreeting() {
@@ -505,68 +760,138 @@ function updateGreeting() {
 }
 
 updateGreeting();
+
 setInterval(updateGreeting, 60000);
 
 function scrollBottom() {
+
   requestAnimationFrame(() => {
     main.scrollTop = main.scrollHeight;
   });
+
 }
 
 function resizeInput() {
+
   input.style.height = "auto";
-  input.style.height = Math.min(input.scrollHeight, 120) + "px";
+
+  input.style.height =
+    Math.min(input.scrollHeight, 120) + "px";
+
 }
 
 function updateSendButton() {
-  sendButton.disabled = busy || readingImage;
+
+  sendButton.disabled =
+    busy || readingImage ||
+    (!input.value.trim() && !selectedImage);
+
 }
 
-input.addEventListener("input", resizeInput);
+input.addEventListener("input", () => {
+
+  resizeInput();
+
+  updateSendButton();
+
+});
 
 function clearAttachment() {
+
   attachmentVersion++;
+
   readingImage = false;
+
   selectedImage = null;
+
+  selectedMask = null;
+
+  drawing = false;
+
+  activePointer = null;
+
+  imageEditor.hidden = true;
+
   fileInput.value = "";
+
   previewImage.removeAttribute("src");
+
   imagePreview.hidden = true;
+
+  $("selectZone").textContent = "✎ Seleccionar zona";
+
+  $("zoneStatus").textContent = "Edición de fotografía";
+
   input.placeholder = "Pregúntale a NÉVIA...";
+
   updateSendButton();
+
 }
 
 function clearComposer() {
+
   chatForm.reset();
+
   input.value = "";
+
   input.style.height = "38px";
+
   clearAttachment();
+
 }
 
 function addMessage(role, content, image = null) {
 
   const message = document.createElement("div");
+
   message.className = "message " + role;
 
   if (image) {
+
     const photo = document.createElement("img");
+
     photo.src = image;
+
     photo.alt = role === "user"
       ? "Imagen adjunta"
       : "Imagen de NÉVIA";
 
     photo.onload = scrollBottom;
+
     message.appendChild(photo);
+
   }
 
   const text = document.createElement("div");
+
   text.textContent = content;
 
   message.appendChild(text);
+
+  if (image && role === "assistant") {
+
+    const download = document.createElement("a");
+
+    download.className = "downloadImage";
+
+    download.textContent = "↓ Guardar imagen";
+
+    download.href = image;
+
+    download.download = image.startsWith("data:image/png")
+      ? "NEVIA-imagen.png"
+      : "NEVIA-imagen.jpg";
+
+    message.appendChild(download);
+
+  }
+
   messages.appendChild(message);
 
   scrollBottom();
 
   return message;
+
 }
 
 $("menuButton").onclick = () => {
@@ -582,52 +907,66 @@ $("themeButton").onclick = () => {
   document.body.classList.toggle("light");
 
   try {
+
     localStorage.setItem(
       "neviaTheme",
       document.body.classList.contains("light")
         ? "light"
         : "dark"
     );
+
   } catch (error) {}
+
 };
 
 try {
+
   if (localStorage.getItem("neviaTheme") === "light") {
     document.body.classList.add("light");
   }
+
 } catch (error) {}
 
 $("newChat").onclick = () => {
 
   generation++;
 
-  if (controller) {
-    controller.abort();
-  }
+  if (controller) controller.abort();
 
   controller = null;
+
   history = [];
+
   busy = false;
 
   clearComposer();
 
   messages.replaceChildren();
+
   welcome.hidden = false;
 
   menu.classList.remove("open");
 
   updateGreeting();
+
   updateSendButton();
 
   main.scrollTop = 0;
+
 };
 
 document.querySelectorAll(".option").forEach(button => {
 
   button.onclick = () => {
+
     input.value = button.dataset.prompt;
+
     resizeInput();
+
+    updateSendButton();
+
     input.focus();
+
   };
 
 });
@@ -645,20 +984,29 @@ fileInput.onchange = () => {
   if (!file) return;
 
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+
     alert("Selecciona una imagen JPG, PNG o WEBP.");
+
     fileInput.value = "";
+
     return;
+
   }
 
   if (file.size > 5000000) {
+
     alert("La imagen debe pesar menos de 5 MB.");
+
     fileInput.value = "";
+
     return;
+
   }
 
   const currentAttachment = ++attachmentVersion;
 
   readingImage = true;
+
   updateSendButton();
 
   const reader = new FileReader();
@@ -668,13 +1016,23 @@ fileInput.onchange = () => {
     if (currentAttachment !== attachmentVersion) return;
 
     selectedImage = reader.result;
+
+    selectedMask = null;
+
     previewImage.src = selectedImage;
+
     imagePreview.hidden = false;
+
+    $("selectZone").textContent = "✎ Seleccionar zona";
+
+    $("zoneStatus").textContent = "Edición de fotografía";
 
     input.placeholder = "Imagen adjunta. Escribe tu pregunta...";
 
     readingImage = false;
+
     updateSendButton();
+
   };
 
   reader.onerror = () => {
@@ -682,11 +1040,422 @@ fileInput.onchange = () => {
     if (currentAttachment !== attachmentVersion) return;
 
     clearAttachment();
+
     alert("No se pudo leer la imagen.");
+
   };
 
   reader.readAsDataURL(file);
+
 };
+
+/* ABRIR EDITOR */
+
+function fitEditor() {
+
+  if (imageEditor.hidden || !originalCanvas.width) return;
+
+  const stage = $("editorStage");
+
+  const scale = Math.min(
+    (stage.clientWidth - 4) / originalCanvas.width,
+    (stage.clientHeight - 16) / originalCanvas.height,
+    1
+  );
+
+  $("canvasWrap").style.width =
+    Math.max(1, originalCanvas.width * scale) + "px";
+
+  $("canvasWrap").style.height =
+    Math.max(1, originalCanvas.height * scale) + "px";
+
+}
+
+function renderMask() {
+
+  paintCtx.clearRect(
+    0, 0,
+    paintCanvas.width,
+    paintCanvas.height
+  );
+
+  paintCtx.globalCompositeOperation = "source-over";
+
+  paintCtx.drawImage(maskCanvas, 0, 0);
+
+  paintCtx.globalCompositeOperation = "source-in";
+
+  paintCtx.fillStyle = "rgba(180,160,250,0.55)";
+
+  paintCtx.fillRect(
+    0, 0,
+    paintCanvas.width,
+    paintCanvas.height
+  );
+
+  paintCtx.globalCompositeOperation = "source-over";
+
+}
+
+async function openEditor() {
+
+  if (!selectedImage || readingImage) return;
+
+  const version = attachmentVersion;
+
+  const source = selectedImage;
+
+  try {
+
+    const image = await loadImage(source);
+
+    if (version !== attachmentVersion) return;
+
+    const scale = Math.min(
+      1,
+      1600 / Math.max(image.naturalWidth, image.naturalHeight)
+    );
+
+    const width = Math.max(
+      1, Math.round(image.naturalWidth * scale)
+    );
+
+    const height = Math.max(
+      1, Math.round(image.naturalHeight * scale)
+    );
+
+    [originalCanvas, paintCanvas, maskCanvas].forEach(canvas => {
+
+      canvas.width = width;
+
+      canvas.height = height;
+
+    });
+
+    originalCtx.drawImage(image, 0, 0, width, height);
+
+    if (selectedMask) {
+
+      const savedMask = await loadImage(selectedMask);
+
+      if (version !== attachmentVersion) return;
+
+      maskCtx.drawImage(savedMask, 0, 0, width, height);
+
+    }
+
+    drawing = false;
+
+    activePointer = null;
+
+    erasing = false;
+
+    $("brushButton").classList.add("active");
+
+    $("eraserButton").classList.remove("active");
+
+    renderMask();
+
+    input.blur();
+
+    imageEditor.hidden = false;
+
+    requestAnimationFrame(fitEditor);
+
+  } catch (error) {
+
+    alert(error.message);
+
+  }
+
+}
+
+$("selectZone").onclick = openEditor;
+
+previewImage.onclick = openEditor;
+
+window.addEventListener("resize", fitEditor);
+
+$("closeEditor").onclick = () => {
+
+  drawing = false;
+
+  activePointer = null;
+
+  imageEditor.hidden = true;
+
+};
+
+$("brushButton").onclick = () => {
+
+  erasing = false;
+
+  $("brushButton").classList.add("active");
+
+  $("eraserButton").classList.remove("active");
+
+};
+
+$("eraserButton").onclick = () => {
+
+  erasing = true;
+
+  $("eraserButton").classList.add("active");
+
+  $("brushButton").classList.remove("active");
+
+};
+
+$("clearZone").onclick = () => {
+
+  maskCtx.clearRect(
+    0, 0,
+    maskCanvas.width,
+    maskCanvas.height
+  );
+
+  renderMask();
+
+};
+
+function getPoint(event) {
+
+  const rect = paintCanvas.getBoundingClientRect();
+
+  return {
+
+    x: (event.clientX - rect.left) *
+      paintCanvas.width / rect.width,
+
+    y: (event.clientY - rect.top) *
+      paintCanvas.height / rect.height
+
+  };
+
+}
+
+function paintLine(from, to) {
+
+  const rect = paintCanvas.getBoundingClientRect();
+
+  const size = Number($("brushSize").value) *
+    paintCanvas.width / rect.width;
+
+  maskCtx.globalCompositeOperation = erasing
+    ? "destination-out"
+    : "source-over";
+
+  maskCtx.strokeStyle = "#ffffff";
+
+  maskCtx.fillStyle = "#ffffff";
+
+  maskCtx.lineWidth = size;
+
+  maskCtx.lineCap = "round";
+
+  maskCtx.lineJoin = "round";
+
+  maskCtx.beginPath();
+
+  maskCtx.moveTo(from.x, from.y);
+
+  maskCtx.lineTo(to.x, to.y);
+
+  maskCtx.stroke();
+
+  maskCtx.beginPath();
+
+  maskCtx.arc(
+    to.x, to.y,
+    size / 2,
+    0, Math.PI * 2
+  );
+
+  maskCtx.fill();
+
+  maskCtx.globalCompositeOperation = "source-over";
+
+  renderMask();
+
+}
+
+paintCanvas.addEventListener("pointerdown", event => {
+
+  if (drawing) return;
+
+  if (event.pointerType === "mouse" && event.button !== 0) return;
+
+  event.preventDefault();
+
+  drawing = true;
+
+  activePointer = event.pointerId;
+
+  paintCanvas.setPointerCapture(event.pointerId);
+
+  lastPoint = getPoint(event);
+
+  paintLine(lastPoint, lastPoint);
+
+});
+
+paintCanvas.addEventListener("pointermove", event => {
+
+  if (!drawing || event.pointerId !== activePointer) return;
+
+  event.preventDefault();
+
+  const point = getPoint(event);
+
+  paintLine(lastPoint, point);
+
+  lastPoint = point;
+
+});
+
+function stopDrawing(event) {
+
+  if (event.pointerId !== activePointer) return;
+
+  drawing = false;
+
+  activePointer = null;
+
+  lastPoint = null;
+
+}
+
+paintCanvas.addEventListener("pointerup", stopDrawing);
+
+paintCanvas.addEventListener("pointercancel", stopDrawing);
+
+paintCanvas.addEventListener("lostpointercapture", stopDrawing);
+
+function hasSelection() {
+
+  const pixels = maskCtx.getImageData(
+    0, 0,
+    maskCanvas.width,
+    maskCanvas.height
+  ).data;
+
+  for (let i = 3; i < pixels.length; i += 4) {
+
+    if (pixels[i] > 0) return true;
+
+  }
+
+  return false;
+
+}
+
+$("saveZone").onclick = () => {
+
+  if (hasSelection()) {
+
+    selectedMask = maskCanvas.toDataURL("image/png");
+
+    $("selectZone").textContent = "✓ Zona seleccionada";
+
+    $("zoneStatus").textContent = "Puedes tocar para modificarla";
+
+    input.placeholder = "¿Qué quieres cambiar en esta zona?";
+
+  } else {
+
+    selectedMask = null;
+
+    $("selectZone").textContent = "✎ Seleccionar zona";
+
+    $("zoneStatus").textContent = "Sin selección de zona";
+
+    input.placeholder = "Imagen adjunta. Escribe tu pregunta...";
+
+  }
+
+  drawing = false;
+
+  activePointer = null;
+
+  imageEditor.hidden = true;
+
+  input.focus();
+
+};
+
+/* CONSERVAR FOTOGRAFÍA ORIGINAL */
+
+async function combineImages(original, edited, mask) {
+
+  if (!mask) return edited;
+
+  const [originalImage, editedImage, maskImage] =
+    await Promise.all([
+
+      loadImage(original),
+
+      loadImage(edited),
+
+      loadImage(mask)
+
+    ]);
+
+  const width = originalImage.naturalWidth;
+
+  const height = originalImage.naturalHeight;
+
+  const originalRatio = width / height;
+
+  const editedRatio =
+    editedImage.naturalWidth / editedImage.naturalHeight;
+
+  if (Math.abs(editedRatio / originalRatio - 1) > 0.03) {
+
+    throw new Error(
+      "La IA cambió el formato de la fotografía. No se aplicó la edición para evitar deformarla."
+    );
+
+  }
+
+  const result = document.createElement("canvas");
+
+  result.width = width;
+
+  result.height = height;
+
+  const resultCtx = result.getContext("2d");
+
+  resultCtx.drawImage(originalImage, 0, 0);
+
+  const layer = document.createElement("canvas");
+
+  layer.width = width;
+
+  layer.height = height;
+
+  const layerCtx = layer.getContext("2d");
+
+  layerCtx.drawImage(
+    editedImage,
+    0, 0, width, height
+  );
+
+  layerCtx.globalCompositeOperation = "destination-in";
+
+  layerCtx.drawImage(
+    maskImage,
+    0, 0, width, height
+  );
+
+  layerCtx.globalCompositeOperation = "source-over";
+
+  resultCtx.drawImage(layer, 0, 0);
+
+  return result.toDataURL("image/png");
+
+}
+
+/* ENVIAR MENSAJES */
 
 input.addEventListener("keydown", event => {
 
@@ -695,11 +1464,15 @@ input.addEventListener("keydown", event => {
     !event.shiftKey &&
     !event.isComposing
   ) {
+
     event.preventDefault();
 
     if (!busy && !readingImage) {
+
       chatForm.requestSubmit();
+
     }
+
   }
 
 });
@@ -715,14 +1488,27 @@ chatForm.onsubmit = async event => {
   if (!question && !selectedImage) return;
 
   if (question.length > 4000) {
+
     alert("Tu mensaje es demasiado largo.");
+
     return;
+
   }
 
-  // Guardar una copia independiente de la solicitud.
+  if (selectedMask && !question) {
+
+    alert("Escribe qué deseas cambiar en la zona seleccionada.");
+
+    return;
+
+  }
+
   const sentImage = selectedImage;
 
-  const sentQuestion = question || "Describe esta imagen.";
+  const sentMask = selectedMask;
+
+  const sentQuestion =
+    question || "Describe esta imagen.";
 
   const sentHistory = history.slice(-8);
 
@@ -731,11 +1517,18 @@ chatForm.onsubmit = async event => {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "");
 
-  const editImage = Boolean(sentImage) &&
-    /\b(edita|editame|modifica|modificame|cambia|cambiame|quita|quitame|pon|ponme|agrega|anade|mejora|haz|hazme|arregla|arreglame|retoca|elimina|corrige|maquilla|maquillame|ajusta|transforma|conserva|reduce|aumenta|balayage)\b/.test(normalized);
+  const editImage = Boolean(sentImage) && (
+
+    Boolean(sentMask) ||
+
+    /\b(edita|editame|modifica|modificame|cambia|cambiame|quita|quitame|pon|ponme|agrega|anade|mejora|haz|hazme|arregla|arreglame|retoca|elimina|corrige|maquilla|maquillame|ajusta|transforma|reduce|aumenta|balayage)\b/.test(normalized)
+
+  );
 
   const generateImage = !sentImage &&
+
     /\b(crea|creame|genera|generame|dibuja|haz|hazme|disena|disename)\b/.test(normalized) &&
+
     /\b(imagen|imagenes|foto|fotografia|dibujo|ilustracion|logo|retrato)\b/.test(normalized);
 
   busy = true;
@@ -746,65 +1539,86 @@ chatForm.onsubmit = async event => {
 
   controller = currentController;
 
-  // Limpiar inmediatamente la barra de escritura.
   clearComposer();
 
   welcome.hidden = true;
 
-  // Mostrar la solicitud dentro de la conversación.
   addMessage("user", sentQuestion, sentImage);
 
-  // Mostrar el osito mientras se procesa.
   const working = document.createElement("div");
+
   working.className = "working";
 
   const bear = document.createElement("img");
+
   bear.src = "osito.gif";
+
   bear.alt = "Osito escribiendo";
 
   const status = document.createElement("div");
+
   status.className = "status";
+
   status.setAttribute("role", "status");
-  status.textContent = "YFA está trabajando";
 
-  const dots = document.createElement("span");
-  dots.className = "dots";
-  dots.textContent = "...";
+  status.textContent = "YFA está trabajando...";
 
-  status.appendChild(dots);
   working.appendChild(bear);
+
   working.appendChild(status);
+
   messages.appendChild(working);
 
   let count = 0;
 
   const dotsTimer = setInterval(() => {
+
     count = (count + 1) % 4;
-    dots.textContent = ".".repeat(count);
+
+    status.textContent =
+      "YFA está trabajando" + ".".repeat(count);
+
   }, 350);
 
   scrollBottom();
 
   const timeout = setTimeout(() => {
+
     currentController.abort();
+
   }, 120000);
 
   try {
+
+    const requestMessage = sentMask
+
+      ? sentQuestion +
+        "\nAplica solamente el cambio solicitado. Conserva exactamente el encuadre, la posición de la persona, las proporciones, la ropa, la iluminación y el fondo. No recortes ni amplíes la fotografía."
+
+      : sentQuestion;
 
     const response = await fetch(API, {
 
       method: "POST",
 
       headers: {
+
         "Content-Type": "application/json"
+
       },
 
       body: JSON.stringify({
-        message: sentQuestion,
+
+        message: requestMessage,
+
         history: sentHistory,
+
         image: sentImage,
+
         generateImage: generateImage,
+
         editImage: editImage
+
       }),
 
       signal: currentController.signal
@@ -814,35 +1628,76 @@ chatForm.onsubmit = async event => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.error || "No se pudo completar la solicitud.");
+
+      throw new Error(
+        data.error || "No se pudo completar la solicitud."
+      );
+
     }
 
     if (
       !data.image &&
       (typeof data.response !== "string" || !data.response.trim())
     ) {
+
       throw new Error("Respuesta inválida.");
+
+    }
+
+    if (currentGeneration !== generation) return;
+
+    let finalImage = data.image || null;
+
+    if (sentMask && editImage) {
+
+      if (!finalImage) {
+
+        throw new Error("La IA no devolvió una fotografía editada.");
+
+      }
+
+      finalImage = await combineImages(
+
+        sentImage,
+
+        finalImage,
+
+        sentMask
+
+      );
+
     }
 
     if (currentGeneration !== generation) return;
 
     working.remove();
 
-    const answer =
-      typeof data.response === "string" && data.response.trim()
+    const answer = sentMask && finalImage
+
+      ? "Aquí tienes tu fotografía con la edición aplicada únicamente en la zona seleccionada. 💜"
+
+      : typeof data.response === "string" && data.response.trim()
+
         ? data.response
+
         : "Aquí tienes tu imagen. 💜";
 
-    addMessage("assistant", answer, data.image || null);
+    addMessage("assistant", answer, finalImage);
 
     history.push({
+
       role: "user",
+
       content: sentQuestion
+
     });
 
     history.push({
+
       role: "assistant",
+
       content: answer
+
     });
 
     history = history.slice(-8);
@@ -856,15 +1711,21 @@ chatForm.onsubmit = async event => {
     console.error("Error NÉVIA:", error);
 
     addMessage(
+
       "assistant",
+
       error.name === "AbortError"
+
         ? "La solicitud tardó demasiado. Inténtalo nuevamente. 💜"
+
         : "No pude completar tu solicitud. " + error.message
+
     );
 
   } finally {
 
     clearTimeout(timeout);
+
     clearInterval(dotsTimer);
 
     working.remove();
@@ -872,10 +1733,13 @@ chatForm.onsubmit = async event => {
     if (currentGeneration === generation) {
 
       busy = false;
+
       controller = null;
 
       updateSendButton();
+
       scrollBottom();
+
     }
 
   }
@@ -883,18 +1747,27 @@ chatForm.onsubmit = async event => {
 };
 
 const upcoming = {
+
   proButton: "NÉVIA PRO",
+
   historyButton: "Historial",
+
   settingsButton: "Configuración",
+
   loginButton: "Inicio de sesión",
+
   search: "Búsqueda en internet",
+
   voice: "Modo de voz"
+
 };
 
 Object.entries(upcoming).forEach(([id, name]) => {
 
   $(id).onclick = () => {
+
     alert(name + ": próximamente disponible.");
+
   };
 
 });
