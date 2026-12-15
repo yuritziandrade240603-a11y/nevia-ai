@@ -618,10 +618,17 @@ document.getElementById("chatForm").onsubmit = async event => {
   welcome.hidden = true;
   chatGreeting.hidden = true;
 
-  addMessage("user", question, selectedImage);
+  const sentImage = selectedImage;
 
-  input.value = "";
+addMessage("user", question, sentImage);
 
+input.value = "";
+input.style.height = "";
+  selectedImage = null;
+fileInput.value = "";
+document.getElementById("imagePreview")?.remove();
+document.getElementById("prompt").placeholder =
+  "Pregúntale a NÉVIA...";
   const working = document.createElement("div");
   working.className = "working";
 
@@ -668,9 +675,9 @@ document.getElementById("chatForm").onsubmit = async event => {
      body: JSON.stringify({
   message: question,
   history: history.slice(-8),
-  image: selectedImage,
-  generateImage: !selectedImage && /^(crea|créame|genera|genérame|dibuja|hazme)\b/i.test(question.trim()) && /\b(imagen|foto|fotografía|dibujo|ilustración)\b/i.test(question),
-  editImage: !!selectedImage && /^(edita|edítame|modifica|modifícame|cambia|cámbiame|quita|quítame|pon|ponme|agrega|añade|mejora|haz|hazme|arregla|arréglame|retoca|elimina|corrige|maquilla|maquíllame)\b/i.test(question.trim())
+  image: sentlmage,
+  generateImage: !sentImage && /^(crea|créame|genera|genérame|dibuja|hazme)\b/i.test(question.trim()) && /\b(imagen|foto|fotografía|dibujo|ilustración)\b/i.test(question),
+  editImage: !!sentlmage && /^(edita|edítame|modifica|modifícame|cambia|cámbiame|quita|quítame|pon|ponme|agrega|añade|mejora|haz|hazme|arregla|arréglame|retoca|elimina|corrige|maquilla|maquíllame)\b/i.test(question.trim())
 }),
        
     
@@ -691,11 +698,7 @@ document.getElementById("chatForm").onsubmit = async event => {
     working.remove();
 
 addMessage("assistant", data.response, data.image || null);
-selectedImage = null;
-fileInput.value = "";
-    document.getElementById("imagePreview")?.remove();
-document.getElementById("prompt").placeholder =
-  "Pregúntale a NÉVIA...";
+
     history.push({
       role: "user",
       content: question
