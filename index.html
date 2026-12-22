@@ -3714,5 +3714,306 @@ animateYuri();
 })();
 
 </script>
+  <style>
+
+.yuri-hero{
+width:300px;
+max-width:100%;
+}
+
+.yuri-original{
+width:100%;
+height:auto;
+border-radius:25px;
+}
+
+.yuri-original-wave{
+transform-origin:338px 218px;
+animation:originalWave .65s ease-in-out infinite alternate;
+}
+
+.yuri-original-thought{
+animation:originalThink 1s ease-in-out infinite alternate;
+}
+
+.yuri-original-hand1{
+animation:originalType .25s infinite alternate;
+}
+
+.yuri-original-hand2{
+animation:originalType .25s infinite alternate-reverse;
+}
+
+@keyframes originalWave{
+from{transform:rotate(-8deg)}
+to{transform:rotate(13deg)}
+}
+
+@keyframes originalThink{
+from{opacity:.5}
+to{opacity:1}
+}
+
+@keyframes originalType{
+from{transform:translateY(0)}
+to{transform:translateY(-5px)}
+}
+
+@media(max-width:768px){
+.yuri-hero{
+width:220px;
+}
+}
+
+</style>
+
+<script>
+
+(function(){
+
+const original="fulanito.jpeg";
+
+function replaceCharacter(){
+
+document.querySelectorAll(".yuri-character")
+.forEach(svg=>{
+
+if(svg.dataset.original==="true")return;
+
+svg.dataset.original="true";
+
+svg.classList.add("yuri-original");
+
+svg.setAttribute("viewBox","0 0 583 541");
+
+svg.setAttribute("role","img");
+
+svg.setAttribute("aria-label","Fulanito azul animado");
+
+svg.innerHTML=`
+
+<image href="${original}"
+x="0" y="0"
+width="583" height="541"/>
+
+<!-- SALUDANDO -->
+
+<g class="greeting-pose">
+
+<g class="yuri-original-wave">
+
+<path d="M338 218
+Q369 242 386 206
+L389 169"
+fill="none"
+stroke="#30251d"
+stroke-width="15"
+stroke-linecap="round"/>
+
+<path d="M338 218
+Q369 242 386 206
+L389 169"
+fill="none"
+stroke="#ffe7b8"
+stroke-width="10"
+stroke-linecap="round"/>
+
+<path d="M382 169
+Q370 156 377 151
+L384 158
+L382 141
+Q386 136 391 142
+L394 156
+L399 145
+Q406 145 403 154
+L400 169
+Q397 181 387 178Z"
+fill="#ffe7b8"
+stroke="#30251d"
+stroke-width="3"/>
+
+</g>
+
+<g stroke="#ffffff"
+stroke-width="4"
+stroke-linecap="round">
+
+<path d="M410 142 L423 133"/>
+<path d="M415 158 L429 158"/>
+
+</g>
+
+</g>
+
+<!-- PENSANDO -->
+
+<g class="thinking-pose">
+
+<path d="M338 219
+Q367 206 347 180"
+fill="none"
+stroke="#30251d"
+stroke-width="16"
+stroke-linecap="round"/>
+
+<path d="M338 219
+Q367 206 347 180"
+fill="none"
+stroke="#ffe7b8"
+stroke-width="10"
+stroke-linecap="round"/>
+
+<circle cx="345" cy="181"
+r="10"
+fill="#ffe7b8"
+stroke="#30251d"
+stroke-width="3"/>
+
+<g class="yuri-original-thought"
+fill="#ffffff"
+stroke="#7198b8"
+stroke-width="3">
+
+<circle cx="398" cy="93" r="9"/>
+
+<circle cx="419" cy="75" r="13"/>
+
+<ellipse cx="475" cy="45"
+rx="49" ry="26"/>
+
+</g>
+
+<g fill="#6794b7">
+
+<circle cx="456" cy="45" r="5"/>
+<circle cx="475" cy="45" r="5"/>
+<circle cx="494" cy="45" r="5"/>
+
+</g>
+
+</g>
+
+<!-- ESCRIBIENDO -->
+
+<g class="writing-pose">
+
+<path d="M258 218
+Q212 235 224 279"
+fill="none"
+stroke="#30251d"
+stroke-width="17"
+stroke-linecap="round"/>
+
+<path d="M258 218
+Q212 235 224 279"
+fill="none"
+stroke="#ffe7b8"
+stroke-width="11"
+stroke-linecap="round"/>
+
+<path d="M337 218
+Q380 236 366 279"
+fill="none"
+stroke="#30251d"
+stroke-width="17"
+stroke-linecap="round"/>
+
+<path d="M337 218
+Q380 236 366 279"
+fill="none"
+stroke="#ffe7b8"
+stroke-width="11"
+stroke-linecap="round"/>
+
+<!-- LAPTOP AZUL -->
+
+<path d="M201 260
+Q198 253 210 253
+H387
+Q400 253 397 266
+L380 355
+H219Z"
+fill="#b5d7ee"
+stroke="#30251d"
+stroke-width="4"/>
+
+<path d="M207 355
+H394
+Q405 355 405 363
+H195
+Q195 355 207 355Z"
+fill="#8db9d8"
+stroke="#30251d"
+stroke-width="3"/>
+
+<!-- NUBE DE LA LAPTOP -->
+
+<path d="M270 312
+Q256 300 274 293
+Q276 280 290 284
+Q306 278 313 293
+Q334 292 334 306
+Q334 318 319 318
+H280
+Q270 318 270 312Z"
+fill="#ffffff"/>
+
+<ellipse
+class="yuri-original-hand1"
+cx="230" cy="259"
+rx="14" ry="11"
+fill="#ffe7b8"
+stroke="#30251d"
+stroke-width="3"/>
+
+<ellipse
+class="yuri-original-hand2"
+cx="369" cy="259"
+rx="14" ry="11"
+fill="#ffe7b8"
+stroke="#30251d"
+stroke-width="3"/>
+
+</g>
+
+`;
+
+});
+
+}
+
+const checkImage=new Image();
+
+checkImage.onload=function(){
+
+replaceCharacter();
+
+const observer=new MutationObserver(replaceCharacter);
+
+observer.observe(document.getElementById("messages"),{
+
+childList:true,
+
+subtree:true
+
+});
+
+};
+
+checkImage.onerror=function(){
+
+if(typeof notify==="function"){
+
+notify("No se pudo cargar fulanito.jpeg");
+
+}
+
+};
+
+checkImage.src=original;
+
+})();
+
+</script>
 </body>
 </html>
