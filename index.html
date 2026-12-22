@@ -3124,6 +3124,595 @@ setInterval(greeting,60000);
 init();
 
 </script>
+<style>
 
+.brand small{
+display:none!important;
+}
+
+.welcome{
+background:none;
+}
+
+.main{
+background:
+radial-gradient(
+ellipse at 50% 20%,
+#d4edff,
+transparent 70%
+),
+var(--bg);
+}
+
+body.dark .main{
+background:
+radial-gradient(
+ellipse at 50% 20%,
+#26465f,
+transparent 70%
+),
+var(--bg);
+}
+
+.yuri-hero{
+width:310px;
+max-width:100%;
+position:relative;
+margin-bottom:10px;
+}
+
+.yuri-character{
+width:100%;
+height:auto;
+overflow:visible;
+}
+
+.yuri-character .greeting-pose,
+.yuri-character .thinking-pose,
+.yuri-character .writing-pose{
+display:none;
+}
+
+.yuri-character[data-pose="greeting"] .greeting-pose{
+display:inline;
+}
+
+.yuri-character[data-pose="thinking"] .thinking-pose{
+display:inline;
+}
+
+.yuri-character[data-pose="writing"] .writing-pose{
+display:inline;
+}
+
+.yuri-wave{
+transform-origin:183px 139px;
+animation:yuriWave .65s ease-in-out infinite alternate;
+}
+
+.yuri-body{
+animation:yuriFloat 3s ease-in-out infinite;
+}
+
+.yuri-thought{
+animation:yuriThought 1.7s ease-in-out infinite;
+}
+
+.yuri-thought:nth-child(2){
+animation-delay:.3s;
+}
+
+.yuri-thought:nth-child(3){
+animation-delay:.6s;
+}
+
+.yuri-hand-left{
+animation:yuriType .24s infinite alternate;
+}
+
+.yuri-hand-right{
+animation:yuriType .24s infinite alternate-reverse;
+}
+
+.yuri-cloud{
+animation:yuriCloud 5s ease-in-out infinite alternate;
+}
+
+.yuri-blink{
+transform-origin:center;
+transform-box:fill-box;
+animation:yuriBlink 5s infinite;
+}
+
+@keyframes yuriWave{
+from{transform:rotate(-12deg)}
+to{transform:rotate(20deg)}
+}
+
+@keyframes yuriFloat{
+0%,100%{transform:translateY(0)}
+50%{transform:translateY(-5px)}
+}
+
+@keyframes yuriType{
+from{transform:translateY(0)}
+to{transform:translateY(-4px)}
+}
+
+@keyframes yuriThought{
+0%,100%{opacity:.5}
+50%{opacity:1}
+}
+
+@keyframes yuriCloud{
+from{transform:translateX(-3px)}
+to{transform:translateX(7px)}
+}
+
+@keyframes yuriBlink{
+0%,45%,49%,100%{transform:scaleY(1)}
+47%{transform:scaleY(.08)}
+}
+
+.working .yuri-mini{
+width:115px;
+flex-shrink:0;
+}
+
+.welcome h1{
+color:var(--blue);
+}
+
+.cards .card{
+border-radius:21px;
+}
+
+@media(max-width:768px){
+.yuri-hero{
+width:235px;
+}
+
+.working .yuri-mini{
+width:90px;
+}
+}
+
+</style>
+
+<script>
+
+(function(){
+
+function fulanita(pose){
+
+return `
+<svg class="yuri-character"
+data-pose="${pose}"
+viewBox="0 0 300 240"
+xmlns="http://www.w3.org/2000/svg">
+
+<!-- NUBECITAS -->
+
+<g fill="#ffffff" opacity=".9" class="yuri-cloud">
+
+<path d="M4 110
+Q-2 96 15 92
+Q16 75 34 78
+Q49 79 50 93
+Q69 91 73 106
+Q76 120 57 122
+H20
+Q7 122 4 110Z"/>
+
+<path d="M229 66
+Q225 53 241 49
+Q243 34 258 37
+Q272 39 274 51
+Q292 50 296 63
+Q299 76 283 78
+H244
+Q230 78 229 66Z"/>
+
+<path d="M201 211
+Q191 199 207 193
+Q210 181 223 182
+Q237 181 242 195
+Q257 194 264 207
+Q267 219 249 220
+H216
+Q204 220 201 211Z"/>
+
+</g>
+
+<ellipse cx="147" cy="219"
+rx="92" ry="9"
+fill="#80b9de" opacity=".18"/>
+
+<g class="yuri-body"
+stroke="#243b50"
+stroke-width="3"
+stroke-linecap="round"
+stroke-linejoin="round">
+
+<!-- CABELLO Y RIZOS -->
+
+<path d="M101 57
+C67 25 66 78 91 76
+C60 84 78 111 97 100"
+fill="none"/>
+
+<path d="M188 57
+C224 24 225 78 200 77
+C231 84 213 111 194 100"
+fill="none"/>
+
+<path d="M126 38
+C101 5 89 35 111 44
+C94 24 129 12 142 42"
+fill="none"/>
+
+<path d="M154 37
+C171 7 198 23 177 40
+C169 47 158 42 167 33"
+fill="none"/>
+
+<!-- CUERPO -->
+
+<path d="M125 128
+L164 128
+L189 192
+Q151 211 105 192Z"
+fill="#81c8f4"/>
+
+<!-- NUBE DEL VESTIDO -->
+
+<path d="M128 164
+Q121 155 131 151
+Q131 140 142 143
+Q153 139 157 151
+Q171 151 170 160
+Q170 168 160 168
+H136
+Q128 168 128 164Z"
+fill="#ffffff"
+stroke="none"/>
+
+<!-- PIERNAS -->
+
+<path d="M121 183
+Q95 180 83 201
+Q74 219 101 220
+Q126 222 132 199Z"
+fill="#ffe1c5"/>
+
+<path d="M169 183
+Q194 179 207 201
+Q216 219 189 220
+Q164 222 159 199Z"
+fill="#ffe1c5"/>
+
+<!-- CABEZA -->
+
+<ellipse cx="145" cy="84"
+rx="59" ry="50"
+fill="#ffe1c5"/>
+
+<!-- FLORECITAS DEL CABELLO -->
+
+<g fill="#8dd0f8" stroke-width="1.5">
+
+<circle cx="91" cy="62" r="8"/>
+<circle cx="82" cy="70" r="8"/>
+<circle cx="90" cy="79" r="8"/>
+<circle cx="99" cy="70" r="8"/>
+
+<circle cx="90" cy="70"
+r="4" fill="#ffe394"/>
+
+<circle cx="199" cy="62" r="8"/>
+<circle cx="190" cy="70" r="8"/>
+<circle cx="198" cy="79" r="8"/>
+<circle cx="207" cy="70" r="8"/>
+
+<circle cx="198" cy="70"
+r="4" fill="#ffe394"/>
+
+</g>
+
+<!-- OJITOS -->
+
+<g class="yuri-blink" fill="#243b50" stroke="none">
+
+<circle cx="125" cy="83" r="4"/>
+<circle cx="166" cy="83" r="4"/>
+
+</g>
+
+<!-- MEJILLAS -->
+
+<g fill="#f4a7a8" stroke="none" opacity=".65">
+<ellipse cx="108" cy="99" rx="9" ry="5"/>
+<ellipse cx="183" cy="99" rx="9" ry="5"/>
+</g>
+
+<!-- SALUDANDO -->
+
+<g class="greeting-pose">
+
+<path d="M127 101 Q145 121 164 101"
+fill="none" stroke-width="3.5"/>
+
+<path d="M118 142
+Q100 156 93 173"
+fill="none"
+stroke="#ffe1c5"
+stroke-width="13"/>
+
+<path d="M118 142
+Q100 156 93 173"
+fill="none"
+stroke-width="2.8"/>
+
+<g class="yuri-wave">
+
+<path d="M175 144
+Q201 156 211 129
+L214 104"
+fill="none"
+stroke="#243b50"
+stroke-width="17"/>
+
+<path d="M175 144
+Q201 156 211 129
+L214 104"
+fill="none"
+stroke="#ffe1c5"
+stroke-width="12"/>
+
+<path d="M207 105
+Q200 98 204 93
+L211 98
+L208 84
+Q212 80 216 85
+L219 97
+L223 88
+Q228 88 227 94
+L225 105
+Q223 115 214 113Z"
+fill="#ffe1c5"/>
+
+</g>
+
+<g stroke="#76bcee"
+stroke-width="3" fill="none">
+
+<path d="M237 93 L249 85"/>
+<path d="M240 105 L253 105"/>
+
+</g>
+
+</g>
+
+<!-- PENSANDO -->
+
+<g class="thinking-pose">
+
+<path d="M143 105 Q151 109 158 103"
+fill="none"/>
+
+<path d="M176 143
+Q188 116 169 111"
+fill="none" stroke-width="16"/>
+
+<path d="M176 143
+Q188 116 169 111"
+fill="none"
+stroke="#ffe1c5"
+stroke-width="11"/>
+
+<circle cx="168" cy="111" r="9"
+fill="#ffe1c5"/>
+
+<path d="M117 144 L103 174"
+fill="none" stroke-width="15"/>
+
+<path d="M117 144 L103 174"
+fill="none" stroke="#ffe1c5"
+stroke-width="10"/>
+
+<g fill="#ffffff" stroke="#83b8df">
+
+<circle class="yuri-thought"
+cx="217" cy="42" r="6"/>
+
+<circle class="yuri-thought"
+cx="233" cy="27" r="9"/>
+
+<ellipse class="yuri-thought"
+cx="260" cy="16"
+rx="23" ry="13"/>
+
+</g>
+
+<g fill="#68a7d3" stroke="none">
+<circle cx="249" cy="16" r="2.5"/>
+<circle cx="260" cy="16" r="2.5"/>
+<circle cx="271" cy="16" r="2.5"/>
+</g>
+
+</g>
+
+<!-- ESCRIBIENDO EN LA LAPTOP -->
+
+<g class="writing-pose">
+
+<path d="M129 101 Q145 114 161 101"
+fill="none"/>
+
+<path d="M116 143 Q100 159 120 177"
+fill="none" stroke-width="16"/>
+
+<path d="M116 143 Q100 159 120 177"
+fill="none"
+stroke="#ffe1c5"
+stroke-width="11"/>
+
+<path d="M174 142 Q192 160 172 177"
+fill="none" stroke-width="16"/>
+
+<path d="M174 142 Q192 160 172 177"
+fill="none"
+stroke="#ffe1c5"
+stroke-width="11"/>
+
+<circle class="yuri-hand-left"
+cx="123" cy="177"
+r="8" fill="#ffe1c5"/>
+
+<circle class="yuri-hand-right"
+cx="169" cy="177"
+r="8" fill="#ffe1c5"/>
+
+<!-- COMPUTADORA -->
+
+<path d="M96 165
+Q96 160 103 160
+H189
+Q196 160 196 165
+L187 210
+H105Z"
+fill="#e5f3ff"/>
+
+<path d="M96 210 H196
+Q203 210 203 214
+H89
+Q89 210 96 210Z"
+fill="#b6daf4"/>
+
+<path d="M132 188
+Q128 181 137 179
+Q140 171 148 175
+Q158 175 160 182
+Q169 183 167 189
+Q165 193 158 193
+H138
+Q132 193 132 188Z"
+fill="#83c4f1"
+stroke="none"/>
+
+</g>
+
+</g>
+
+</svg>
+`;
+
+}
+
+// QUITAR LOS OSITOS DEL INICIO
+
+const welcome=document.getElementById("welcome");
+
+if(welcome){
+
+const oldMascot=document.getElementById("greetingMascot");
+
+if(oldMascot)oldMascot.remove();
+
+const oldCloud=document.getElementById("cloudFallback");
+
+if(oldCloud)oldCloud.remove();
+
+const hero=document.createElement("div");
+
+hero.className="yuri-hero";
+
+hero.innerHTML=fulanita("greeting");
+
+welcome.prepend(hero);
+
+}
+
+// ANIMACIONES DURANTE LAS RESPUESTAS
+
+const messages=document.getElementById("messages");
+
+let animationTimer=null;
+
+function animateYuri(){
+
+const working=messages?.querySelector(".working");
+
+if(!working){
+
+clearTimeout(animationTimer);
+
+return;
+
+}
+
+if(working.querySelector(".yuri-mini"))return;
+
+const originalImage=working.querySelector("img");
+
+if(originalImage)originalImage.remove();
+
+const mini=document.createElement("div");
+
+mini.className="yuri-mini";
+
+mini.innerHTML=fulanita("thinking");
+
+working.prepend(mini);
+
+const label=working.querySelector("span");
+
+const originalLabel=label?.textContent||"";
+
+if(label&&originalLabel.includes("trabajando")){
+
+label.textContent="IA-YuriFA está pensando...";
+
+}
+
+clearTimeout(animationTimer);
+
+animationTimer=setTimeout(()=>{
+
+if(!working.isConnected)return;
+
+const character=mini.querySelector("svg");
+
+character.setAttribute("data-pose","writing");
+
+if(label&&originalLabel.includes("trabajando")){
+
+label.textContent="IA-YuriFA está escribiendo...";
+
+}
+
+},1500);
+
+}
+
+if(messages){
+
+const observer=new MutationObserver(animateYuri);
+
+observer.observe(messages,{
+
+childList:true,
+
+subtree:true
+
+});
+
+animateYuri();
+
+}
+
+})();
+
+</script>
 </body>
 </html>
