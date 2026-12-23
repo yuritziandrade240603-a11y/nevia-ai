@@ -6057,57 +6057,180 @@ sendMessage=function(...args){
 
 requestAI=async function(payload,signal){
 
-  if(
-    payload.action||
-    payload.image||
-    typeof payload.message!=='string'
-  ){
-    return previousRequest(payload,signal);
-  }
-
-  const last=(payload.history||[])
-    .filter(m=>m.role==='user').at(-1);
-
-  const follow=
-    last&&
-    direct(last.content)&&
-    payload.message.length<100&&
-    /\b(?:\d{1,2}|hoy|mañana|lunes|martes|miércoles|jueves|viernes|sábado|domingo|mediodía)\b/i
-      .test(payload.message)&&
-    /\?|falta|dime|indica|necesito/i
-      .test((payload.history||[]).at(-1)?.content||'');
-
-  if(!direct(payload.message)&&!follow){
+  if(payload.action||typeof payload.message!=='string'){
     return previousRequest(payload,signal);
   }
 
   const chat=getChat();
+  const last=(payload.history||[]).at(-1);
 
-  const id=chat?.messages
-    .filter(m=>m.role==='user').at(-1)?.id;
+  const follow=
+    last?.role==='assistant'&&
+    /recordatorio|recordarte|cu[aá]ndo quieres que te avise|a qu[eé] hora quieres que te avise/i.test(last.content||'')&&
+    /\?|dime|indica|necesito/i.test(last.content||'')&&
+    payload.message.length<100&&
+    /\b(?:\d{1,2}|hoy|mañana|lunes|martes|miércoles|jueves|viernes|sábado|domingo|mediodía)\b/i.test(payload.message);
+
+  const wants=!payload.image&&
+    (direct(payload.message)||follow);
+
+  if(!wants&&!payload.image&&
+    /no me (?:recordaste|avisaste|lleg[oó]|mandaste|enviaste)|no recib[ií].{0,30}notificaci[oó]n/i.test(payload.message)){
+
+    try{
+
+      const token=localStorage.getItem(TOKEN);
+
+      if(token){
+
+        const data=await previousRequest({
+          action:'reminder_list',
+          deviceToken:token
+        });
+
+        const row=(data.reminders||[])
+          .filter(r=>
+            r.due_at<=Date.now()&&
+            r.status!=='cancelled'
+          )
+          .sort((a,b)=>b.due_at-a.due_at)[0];
+
+        if(row?.status==='sent'){
+          return {
+            response:'Lo siento. El servidor registró el envío, pero no puedo confirmar que llegó a tu teléfono. No voy a duplicar el recordatorio.'
+          };
+        }
+
+        if(row?.status==='pending'){
+          return {
+            response:'Lo siento. Tu recordatorio sigue pendiente de envío. No voy a programarlo dos veces.'
+          };
+        }
+
+        if(row?.status==='failed'){
+          return {
+            response:'Lo siento. El servidor no pudo enviar tu recordatorio. No hay confirmación de entrega.'
+          };
+        }
+      }
+
+    }catch{}
+
+    return {
+      response:'Lo siento, no tengo confirmación de que hayas recibido el aviso. Si deseas programar otro, dime qué debo recordarte y cuándo.'
+    };
+
+  }
+
+  const response=await fetch(API,{
+
+    method:'POST',
+
+    headers:{
+      'Content-Type':'application/json'
+    },
+
+    body:JSON.stringify({
+      ...payload,
+      timezone:Intl.DateTimeFormat()
+        .resolvedOptions().timeZone||'UTC'
+    }),
+
+    signal
+  });
+
+  const result=await response.json();
+
+  if(!response.ok||result.error){
+    throw Error(
+      result.error||'El servicio no está disponible.'
+    );
+  }
+
+  const proposal=result.reminder;
+
+  delete result.reminder;
+
+  if(!proposal)return result;
+
+  if(!wants){
+    return {
+      response:'Si quieres programar un aviso, dime qué debo recordarte y a qué hora.'
+    };
+  }
+
+  const due=new Date(proposal.local).getTime();
+
+  const title=String(proposal.title||'')
+    .trim().slice(0,150);
+
+  const repeat=proposal.repeat;
+
+  if(
+    !title||
+    !Number.isFinite(due)||
+    due<Date.now()+20000||
+    !['none','daily','weekly','monthly','yearly']
+      .includes(repeat)
+  ){
+
+    return {
+      response:'¿Qué necesitas que te recuerde y a qué fecha y hora futuras?'
+    };
+
+  }
+
+  if(
+    signal?.aborted||
+    getChat()?.id!==chat?.id
+  ){
+    return {
+      response:'No se guardó el recordatorio.'
+    };
+  }
 
   try{
 
     await connect();
 
-  }catch(e){
+    if(
+      signal?.aborted||
+      getChat()?.id!==chat?.id||
+      due<Date.now()+20000
+    ){
 
-    return {
-      response:
-        'No pude programar el aviso. '+
-        e.message+
-        ' Para recibirlo con la app cerrada, permite las notificaciones del dispositivo una sola vez. Después puedes pedirme recordatorios directamente aquí.'
-    };
+      return {
+        response:'No alcancé a programar el aviso. Dime otra hora futura.'
+      };
 
-  }
+    }
 
-  const result=await previousRequest(payload,signal);
+    const id=chat?.messages
+      .filter(m=>m.role==='user')
+      .at(-1)?.id||crypto.randomUUID();
 
-  if(
-    id&&chat&&
-    String(result.response||'')
-      .startsWith('¡Listo! 🩵 Guardé tu recordatorio:')
-  ){
+    const titles=read(TITLES);
+
+    titles[id]=title;
+
+    localStorage.setItem(
+      TITLES,
+      JSON.stringify(titles)
+    );
+
+    await previousRequest({
+
+      action:'reminder_create',
+
+      deviceToken:localStorage.getItem(TOKEN),
+
+      id,
+
+      due_at:due,
+
+      repeat_rule:repeat
+
+    });
 
     try{
 
@@ -6125,11 +6248,31 @@ requestAI=async function(payload,signal){
 
     }catch{}
 
+    return {
+
+      response:
+        '¡Listo! 🩵 Guardé tu recordatorio: '+
+        title+
+        '.\n\nFecha y hora: '+
+        new Date(due).toLocaleString('es-MX',{
+          dateStyle:'long',
+          timeStyle:'short'
+        })+
+        '. Te avisaré aproximadamente a esa hora.'
+
+    };
+
+  }catch(e){
+
+    return {
+      response:
+        'No pude guardar el recordatorio: '+
+        e.message+
+        '. No se programó ningún aviso.'
+    };
+
   }
-
-  return result;
 };
-
 let checking=false;
 
 async function checkMessages(){
