@@ -1575,7 +1575,28 @@ refreshSend();
 
 requestAnimationFrame(()=>{
 
-$("scroll").scrollTop=$("scroll").scrollHeight;
+const area=$("scroll");
+const last=chat?.messages.at(-1);
+const key=chat?.id+":"+last?.id;
+
+if(pending?.chatId===chat?.id && pending){
+  area.scrollTop=area.scrollHeight;
+}else if(area.dataset.lastMessage!==key){
+
+  const reply=messages.lastElementChild;
+
+  if(last?.role==="assistant" && reply){
+
+    area.scrollTop+=
+      reply.getBoundingClientRect().top-
+      area.getBoundingClientRect().top-16;
+
+  }else{
+    area.scrollTop=area.scrollHeight;
+  }
+}
+
+area.dataset.lastMessage=key;
 
 });
 
