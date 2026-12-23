@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "IA-YuriFA",
+  "short_name": "IA-YuriFA",
+  "lang": "es-MX",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#edf7ff",
+  "theme_color": "#edf7ff",
+  "icons": [
+    {
+      "src": "fulanito.jpeg",
+      "sizes": "583x541",
+      "type": "image/jpeg",
+      "purpose": "any"
+    }
+  ]
+}
