@@ -5890,5 +5890,326 @@ updateNotificationTitles();
 
 </script>
 
+<script>
+(()=>{
+const TOKEN='yurifa:reminder-device-v1';
+const TITLES='yurifa:reminder-titles-v1';
+const INBOX='yurifa:recordatorios-chat-v1';
+
+const previousRequest=requestAI;
+const previousSend=sendMessage;
+
+const intent=/\b(?:recu[eé]rdame|recu[eé]rdanos|av[ií]same|notif[ií]came|pon(?:me)? (?:un )?(?:recordatorio|aviso|alarma)|programa(?:me)? (?:un )?(?:recordatorio|aviso|alarma)|quiero que me (?:recuerdes|avises)|necesito que me (?:recuerdes|avises))\b/i;
+
+const exclude=/\b(?:ejemplo|traduce|traducción|redacta|no me recuerdes|no me avises|no programes)\b/i;
+
+const direct=text=>
+  intent.test(text||'')&&!exclude.test(text||'');
+
+const read=key=>{
+  try{
+    return JSON.parse(
+      localStorage.getItem(key)||'{}'
+    )||{};
+  }catch{
+    return {};
+  }
+};
+
+const b64=bytes=>
+  btoa(String.fromCharCode(...new Uint8Array(bytes)))
+  .replace(/\+/g,'-')
+  .replace(/\//g,'_')
+  .replace(/=+$/,'');
+
+const bytes=value=>
+  Uint8Array.from(
+    atob(value.replace(/-/g,'+').replace(/_/g,'/')),
+    c=>c.charCodeAt(0)
+  );
+
+let connecting=null;
+
+function connect(){
+
+  if(connecting)return connecting;
+
+  connecting=(async()=>{
+
+    if(
+      !('Notification' in window)||
+      !('PushManager' in window)||
+      !('serviceWorker' in navigator)
+    ){
+      throw Error(
+        'Abre IA-YuriFA desde su icono de pantalla de inicio para recibir avisos.'
+      );
+    }
+
+    const permitted=
+      Notification.permission==='granted'
+      ?'granted'
+      :await Notification.requestPermission();
+
+    if(permitted!=='granted'){
+      throw Error(
+        'El dispositivo no ha autorizado las notificaciones.'
+      );
+    }
+
+    let token=localStorage.getItem(TOKEN);
+
+    if(!token){
+
+      token=b64(
+        crypto.getRandomValues(new Uint8Array(32))
+      );
+
+      localStorage.setItem(TOKEN,token);
+    }
+
+    const config=await previousRequest({
+      action:'reminder_config',
+      deviceToken:token
+    });
+
+    const reg=await navigator.serviceWorker
+      .register('./sw.js');
+
+    await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise((_,reject)=>setTimeout(
+        ()=>reject(Error(
+          'No se pudo iniciar el servicio de avisos.'
+        )),15000
+      ))
+    ]);
+
+    let sub=await reg.pushManager.getSubscription();
+
+    if(
+      sub?.options?.applicationServerKey&&
+      b64(sub.options.applicationServerKey)!==
+      config.publicKey
+    ){
+      await sub.unsubscribe();
+      sub=null;
+    }
+
+    if(!sub){
+
+      sub=await reg.pushManager.subscribe({
+        userVisibleOnly:true,
+        applicationServerKey:bytes(config.publicKey)
+      });
+
+    }
+
+    await previousRequest({
+      action:'reminder_register',
+      deviceToken:token,
+      subscription:sub.toJSON()
+    });
+
+  })();
+
+  connecting.catch(()=>{}).finally(()=>{
+    connecting=null;
+  });
+
+  return connecting;
+}
+
+sendMessage=function(...args){
+
+  if(
+    ready&&
+    !pending&&
+    direct(document.getElementById('prompt').value)&&
+    !attachments.some(f=>f.kind==='image')
+  ){
+    connect();
+  }
+
+  return previousSend.apply(this,args);
+};
+
+requestAI=async function(payload,signal){
+
+  if(
+    payload.action||
+    payload.image||
+    typeof payload.message!=='string'
+  ){
+    return previousRequest(payload,signal);
+  }
+
+  const last=(payload.history||[])
+    .filter(m=>m.role==='user').at(-1);
+
+  const follow=
+    last&&
+    direct(last.content)&&
+    payload.message.length<100&&
+    /\b(?:\d{1,2}|hoy|mañana|lunes|martes|miércoles|jueves|viernes|sábado|domingo|mediodía)\b/i
+      .test(payload.message)&&
+    /\?|falta|dime|indica|necesito/i
+      .test((payload.history||[]).at(-1)?.content||'');
+
+  if(!direct(payload.message)&&!follow){
+    return previousRequest(payload,signal);
+  }
+
+  const chat=getChat();
+
+  const id=chat?.messages
+    .filter(m=>m.role==='user').at(-1)?.id;
+
+  try{
+
+    await connect();
+
+  }catch(e){
+
+    return {
+      response:
+        'No pude programar el aviso. '+
+        e.message+
+        ' Para recibirlo con la app cerrada, permite las notificaciones del dispositivo una sola vez. Después puedes pedirme recordatorios directamente aquí.'
+    };
+
+  }
+
+  const result=await previousRequest(payload,signal);
+
+  if(
+    id&&chat&&
+    String(result.response||'')
+      .startsWith('¡Listo! 🩵 Guardé tu recordatorio:')
+  ){
+
+    try{
+
+      const inbox=read(INBOX);
+
+      inbox[id]={
+        chatId:chat.id,
+        last:0
+      };
+
+      localStorage.setItem(
+        INBOX,
+        JSON.stringify(inbox)
+      );
+
+    }catch{}
+
+  }
+
+  return result;
+};
+
+let checking=false;
+
+async function checkMessages(){
+
+  if(checking||!ready||document.hidden)return;
+
+  const inbox=read(INBOX);
+  const token=localStorage.getItem(TOKEN);
+
+  if(!token||!Object.keys(inbox).length)return;
+
+  checking=true;
+
+  try{
+
+    const data=await previousRequest({
+      action:'reminder_list',
+      deviceToken:token
+    });
+
+    const titles=read(TITLES);
+
+    let changed=false;
+
+    for(const row of data.reminders||[]){
+
+      const item=inbox[row.id];
+
+      if(!item)continue;
+
+      if(row.status==='cancelled'){
+        delete inbox[row.id];
+        continue;
+      }
+
+      const chat=chats.find(c=>c.id===item.chatId);
+
+      if(!chat){
+        delete inbox[row.id];
+        continue;
+      }
+
+      const sent=Number(row.sent_at)||0;
+
+      const messageId=
+        'yfa-aviso-'+row.id+'-'+sent;
+
+      if(sent>item.last&&titles[row.id]){
+
+        if(!chat.messages.some(m=>m.id===messageId)){
+
+          chat.messages.push({
+            id:messageId,
+            role:'assistant',
+            content:
+              '🔔 Recordatorio: '+
+              titles[row.id]+' 🩵',
+            image:null
+          });
+
+          chat.updated=Date.now();
+          changed=true;
+
+        }
+
+        item.last=sent;
+      }
+
+      if(
+        row.status==='sent'||
+        row.status==='failed'
+      ){
+        delete inbox[row.id];
+      }
+    }
+
+    if(changed){
+      render();
+      saveHistory();
+    }
+
+    localStorage.setItem(
+      INBOX,
+      JSON.stringify(inbox)
+    );
+
+  }catch{
+
+  }finally{
+    checking=false;
+  }
+}
+
+setInterval(checkMessages,30000);
+
+document.addEventListener(
+  'visibilitychange',
+  checkMessages
+);
+
+})();
+</script>
 </body>
 </html>
