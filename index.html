@@ -4015,5 +4015,1183 @@ checkImage.src=original;
 })();
 
 </script>
+<script>
+(()=>{
+if(document.getElementById('reminderDialog'))return;
+
+function addLink(rel,href){
+if(!document.querySelector('link[rel="'+rel+'"]')){
+const link=document.createElement('link');
+link.rel=rel;
+link.href=href;
+document.head.append(link);
+}
+}
+
+addLink('manifest','manifest.webmanifest');
+addLink('apple-touch-icon','fulanito.jpeg');
+
+if(!document.querySelector('meta[name="apple-mobile-web-app-capable"]')){
+const meta=document.createElement('meta');
+meta.name='apple-mobile-web-app-capable';
+meta.content='yes';
+document.head.append(meta);
+}
+
+const originalRequest=requestAI;
+
+requestAI=async function(payload,signal){
+
+const chatId=currentId;
+
+const result=await originalRequest({
+...payload,
+timezone:Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC'
+},signal);
+
+if(
+result?.reminder&&
+currentId===chatId&&
+typeof window.yfaOpenReminders==='function'
+){
+
+if(document.getElementById('voiceDialog')?.open){
+document.getElementById('voiceDialog').close();
+}
+
+window.yfaOpenReminders(result.reminder);
+
+}
+
+return result;
+
+};
+
+const originalRead=readHistory;
+
+const key='yurifa:history-fallback';
+
+function fallback(){
+
+try{
+
+const x=JSON.parse(
+localStorage.getItem(key)||'null'
+);
+
+return Array.isArray(x?.threads)?x:null;
+
+}catch{
+
+return null;
+
+}
+
+}
+
+const prior=fallback();
+
+if(prior&&!ready){
+
+chats=prior.threads;
+currentId=prior.active;
+
+}
+
+readHistory=async function(){
+
+try{
+
+const saved=await originalRead();
+
+return fallback()||saved;
+
+}catch(e){
+
+const saved=fallback();
+
+if(saved)return saved;
+
+throw e;
+
+}
+
+};
+
+let lastWarning=0;
+
+function saveFallback(snapshot){
+
+try{
+
+if(snapshot.threads.some(c=>
+c.lastImage||
+c.messages.some(m=>m.image||(m.files||[]).length)
+))return false;
+
+const raw=JSON.stringify(snapshot);
+
+if(raw.length>1500000)return false;
+
+localStorage.setItem(key,raw);
+
+return true;
+
+}catch{
+
+return false;
+
+}
+
+}
+
+saveHistory=function(){
+
+const snapshot=structuredClone({
+threads:chats,
+active:currentId
+});
+
+saveQueue=saveQueue.catch(()=>{}).then(async()=>{
+
+if(!db){
+
+if(!saveFallback(snapshot))
+throw Error('Sin almacenamiento');
+
+return;
+
+}
+
+await new Promise((resolve,reject)=>{
+
+const transaction=db.transaction(
+'state','readwrite'
+);
+
+transaction.objectStore('state')
+.put(snapshot,'chats-v3');
+
+transaction.oncomplete=resolve;
+transaction.onerror=()=>reject(transaction.error);
+transaction.onabort=()=>reject(transaction.error);
+
+});
+
+try{
+
+localStorage.removeItem(key);
+
+}catch{}
+
+}).catch(()=>{
+
+if(
+!saveFallback(snapshot)&&
+Date.now()-lastWarning>60000
+){
+
+lastWarning=Date.now();
+
+notify(
+'No se pudo guardar el historial local. Revisa el espacio o los permisos del navegador.'
+);
+
+}
+
+});
+
+};
+
+})();
+</script>
+
+<style>
+
+#reminderDialog{
+max-height:min(90dvh,720px);
+overflow:auto;
+}
+
+#reminderDialog h2{
+margin-bottom:8px;
+}
+
+#reminderDialog .reminder-input{
+display:block;
+width:100%;
+border:1px solid var(--border);
+background:var(--soft);
+border-radius:12px;
+padding:12px;
+margin:6px 0 12px;
+min-width:0;
+}
+
+#reminderDialog label{
+font-size:13px;
+font-weight:600;
+}
+
+#reminderDialog .reminder-note{
+font-size:12px;
+color:var(--muted);
+line-height:1.5;
+}
+
+#reminderDialog .reminder-row{
+display:flex;
+align-items:flex-start;
+justify-content:space-between;
+gap:10px;
+background:var(--soft);
+border:1px solid var(--border);
+border-radius:14px;
+padding:12px;
+margin:8px 0;
+overflow-wrap:anywhere;
+}
+
+#reminderDialog .reminder-row small{
+display:block;
+color:var(--muted);
+margin-top:4px;
+}
+
+#reminderDialog .reminder-actions{
+display:flex;
+gap:5px;
+flex-wrap:wrap;
+}
+
+#reminderDialog .reminder-list{
+max-height:220px;
+overflow:auto;
+margin:12px 0;
+}
+
+#reminderDialog .reminder-title{
+font-size:15px;
+font-weight:700;
+margin:18px 0 8px;
+}
+
+#reminderStatus{
+min-height:20px;
+margin:10px 0;
+}
+
+#reminderDialog .reminder-form-actions{
+display:flex;
+gap:8px;
+flex-wrap:wrap;
+}
+
+@media(max-width:400px){
+
+#reminderDialog{
+padding:16px;
+}
+
+#reminderHeader{
+width:34px;
+height:34px;
+font-size:17px;
+}
+
+.header-right{
+gap:5px;
+}
+
+.pro{
+padding:8px 10px;
+}
+
+}
+
+</style>
+
+<dialog id="reminderDialog">
+
+<h2>🔔 Mis recordatorios</h2>
+
+<p class="reminder-note">
+Programa citas, pagos, cumpleaños, actividades y seguimientos. Los títulos se guardan en este dispositivo; la notificación no muestra información privada.
+</p>
+
+<button class="btn btn-blue"
+type="button"
+id="reminderEnable">
+Activar notificaciones
+</button>
+
+<button class="btn"
+type="button"
+id="reminderDisable"
+hidden>
+Desactivar
+</button>
+
+<p id="reminderStatus"
+class="reminder-note"
+role="status">
+</p>
+
+<form id="reminderForm">
+
+<label for="reminderTitle">
+¿Qué quieres recordar?
+</label>
+
+<input class="reminder-input"
+id="reminderTitle"
+maxlength="150"
+placeholder="Ej. Pagar mensualidad"
+required>
+
+<label for="reminderDate">
+Fecha y hora
+</label>
+
+<input class="reminder-input"
+id="reminderDate"
+type="datetime-local"
+required>
+
+<label for="reminderRepeat">
+Repetición
+</label>
+
+<select id="reminderRepeat"
+class="reminder-input">
+
+<option value="none">Una vez</option>
+<option value="daily">Todos los días</option>
+<option value="weekly">Cada semana</option>
+<option value="monthly">Cada mes</option>
+<option value="yearly">Cada año</option>
+
+</select>
+
+<div class="reminder-form-actions">
+
+<button type="submit"
+class="btn btn-blue"
+id="reminderSave">
+Confirmar y guardar
+</button>
+
+<button type="button"
+class="btn"
+id="reminderFollowup">
+Seguimiento en 5 días
+</button>
+
+<button type="button"
+class="btn"
+id="reminderReset"
+hidden>
+Cancelar edición
+</button>
+
+</div>
+
+</form>
+
+<div class="reminder-title">
+Tus avisos
+</div>
+
+<div id="reminderList" class="reminder-list">
+
+<p class="reminder-note">
+Activa las notificaciones para comenzar.
+</p>
+
+</div>
+
+<div class="dialog-actions">
+
+<button class="btn"
+type="button"
+id="reminderRefresh">
+Actualizar
+</button>
+
+<button class="btn btn-blue"
+type="button"
+id="reminderClose">
+Listo
+</button>
+
+</div>
+
+</dialog>
+
+<script>
+
+(()=>{
+
+const $r=id=>document.getElementById(id);
+
+const dlg=$r('reminderDialog');
+
+const tokenKey='yurifa:reminder-device-v1';
+
+const titlesKey='yurifa:reminder-titles-v1';
+
+let regPromise=null;
+let enabled=false;
+let busy=false;
+let editing=null;
+let rows=[];
+
+const status=message=>{
+
+$r('reminderStatus').textContent=message;
+
+};
+
+const tz=()=>
+Intl.DateTimeFormat().resolvedOptions().timeZone||'UTC';
+
+const store=(key,value)=>{
+
+localStorage.setItem(key,value);
+
+if(localStorage.getItem(key)!==value){
+
+throw Error(
+'No se pudo guardar en este dispositivo.'
+);
+
+}
+
+};
+
+const token=()=>localStorage.getItem(tokenKey);
+
+const b64=bytes=>btoa(
+String.fromCharCode(...bytes)
+).replace(/\+/g,'-')
+.replace(/\//g,'_')
+.replace(/=+$/,'');
+
+const unb64=value=>Uint8Array.from(
+atob(value.replace(/-/g,'+').replace(/_/g,'/')),
+c=>c.charCodeAt(0)
+);
+
+function titles(){
+
+try{
+
+return JSON.parse(
+localStorage.getItem(titlesKey)||'{}'
+)||{};
+
+}catch{
+
+return {};
+
+}
+
+}
+
+function saveTitle(id,title){
+
+const t=titles();
+
+t[id]=title;
+
+store(titlesKey,JSON.stringify(t));
+
+}
+
+function localDate(date){
+
+const p=n=>String(n).padStart(2,'0');
+
+return `${date.getFullYear()}-${p(date.getMonth()+1)}-${p(date.getDate())}T${p(date.getHours())}:${p(date.getMinutes())}`;
+
+}
+
+function future(days=0){
+
+const date=new Date();
+
+if(days){
+
+date.setDate(date.getDate()+days);
+
+}else{
+
+date.setMinutes(date.getMinutes()+2);
+
+}
+
+return localDate(date);
+
+}
+
+function supports(){
+
+return 'serviceWorker' in navigator&&
+'PushManager' in window&&
+'Notification' in window;
+
+}
+
+function registerSW(){
+
+if(!supports())return Promise.reject(
+
+Error(
+'En iPhone agrega IA-YuriFA a la pantalla de inicio y ábrela desde ahí. En otros dispositivos usa un navegador compatible.'
+)
+
+);
+
+if(!regPromise){
+
+regPromise=navigator.serviceWorker
+.register('./sw.js')
+.then(()=>Promise.race([
+
+navigator.serviceWorker.ready,
+
+new Promise((_,reject)=>setTimeout(
+()=>reject(Error(
+'El servicio de notificaciones no está listo. Revisa que sw.js esté publicado.'
+)),
+12000
+))
+
+]))
+.catch(e=>{
+
+regPromise=null;
+
+throw e;
+
+});
+
+}
+
+return regPromise;
+
+}
+
+async function api(action,extra={}){
+
+return requestAI({
+
+action,
+deviceToken:token(),
+...extra
+
+});
+
+}
+
+function updateState(value){
+
+enabled=value;
+
+$r('reminderEnable').hidden=value;
+
+$r('reminderDisable').hidden=!value;
+
+}
+
+function reset(){
+
+editing=null;
+
+$r('reminderTitle').value='';
+
+$r('reminderDate').value=future();
+
+$r('reminderRepeat').value='none';
+
+$r('reminderReset').hidden=true;
+
+$r('reminderSave').textContent=
+'Confirmar y guardar';
+
+}
+
+function textNode(tag,text,cls){
+
+const e=document.createElement(tag);
+
+e.textContent=text;
+
+if(cls)e.className=cls;
+
+return e;
+
+}
+
+function renderList(){
+
+const list=$r('reminderList');
+
+list.replaceChildren();
+
+if(!rows.length){
+
+list.append(textNode(
+
+'p',
+
+enabled
+?'Todavía no tienes recordatorios.'
+:'Activa las notificaciones para comenzar.',
+
+'reminder-note'
+
+));
+
+return;
+
+}
+
+const saved=titles();
+
+const labels={
+
+pending:'Pendiente',
+sent:'Aviso enviado',
+cancelled:'Cancelado',
+failed:'No se pudo enviar'
+
+};
+
+const repeats={
+
+none:'Una vez',
+daily:'Diario',
+weekly:'Semanal',
+monthly:'Mensual',
+yearly:'Anual'
+
+};
+
+const sorted=[...rows].sort((a,b)=>
+
+(a.status==='pending'?0:1)-
+(b.status==='pending'?0:1)||
+a.due_at-b.due_at
+
+);
+
+for(const row of sorted){
+
+const wrap=document.createElement('div');
+
+wrap.className='reminder-row';
+
+const info=document.createElement('div');
+
+info.append(textNode(
+'strong',
+saved[row.id]||'Recordatorio'
+));
+
+const rule=row.repeat_rule.split(':')[0];
+
+info.append(textNode(
+
+'small',
+
+new Date(row.due_at).toLocaleString(
+undefined,
+{dateStyle:'medium',timeStyle:'short'}
+)+' · '+(repeats[rule]||rule)
+
+));
+
+info.append(textNode(
+'small',
+labels[row.status]||row.status
+));
+
+wrap.append(info);
+
+if(['pending','failed'].includes(row.status)){
+
+const actions=document.createElement('div');
+
+actions.className='reminder-actions';
+
+const edit=textNode('button','Editar','btn');
+
+edit.type='button';
+
+edit.onclick=()=>{
+
+editing=row.id;
+
+$r('reminderTitle').value=
+saved[row.id]||'Recordatorio';
+
+$r('reminderDate').value=
+localDate(new Date(row.due_at));
+
+$r('reminderRepeat').value=rule;
+
+$r('reminderSave').textContent=
+'Guardar cambios';
+
+$r('reminderReset').hidden=false;
+
+$r('reminderTitle').focus();
+
+};
+
+const del=textNode('button','Cancelar','btn');
+
+del.type='button';
+
+del.onclick=async()=>{
+
+if(!confirm('¿Cancelar este aviso?'))return;
+
+try{
+
+await api('reminder_cancel',{id:row.id});
+
+await refresh();
+
+status('Recordatorio cancelado.');
+
+}catch(e){
+
+status(e.message);
+
+}
+
+};
+
+actions.append(edit,del);
+
+wrap.append(actions);
+
+}
+
+list.append(wrap);
+
+}
+
+}
+
+async function refresh(){
+
+if(!token()||!supports()){
+
+updateState(false);
+
+renderList();
+
+return;
+
+}
+
+try{
+
+const reg=await registerSW();
+
+const sub=await reg.pushManager.getSubscription();
+
+if(!sub||Notification.permission!=='granted'){
+
+updateState(false);
+
+rows=[];
+
+renderList();
+
+return;
+
+}
+
+const data=await api('reminder_list');
+
+rows=data.reminders||[];
+
+updateState(true);
+
+renderList();
+
+status(
+'Notificaciones activas. Los avisos pueden tardar unos minutos.'
+);
+
+}catch(e){
+
+updateState(false);
+
+status(e.message);
+
+renderList();
+
+}
+
+}
+
+async function enable(){
+
+if(busy)return;
+
+busy=true;
+
+$r('reminderEnable').disabled=true;
+
+try{
+
+if(!supports())throw Error(
+'En iPhone agrega esta página a la pantalla de inicio y ábrela desde ahí. Después activa las notificaciones.'
+);
+
+const permission=await Notification.requestPermission();
+
+if(permission!=='granted')throw Error(
+'No se concedió el permiso de notificaciones.'
+);
+
+if(!token()){
+
+store(
+tokenKey,
+b64(crypto.getRandomValues(new Uint8Array(32)))
+);
+
+}
+
+const config=await api('reminder_config');
+
+const reg=await registerSW();
+
+let sub=await reg.pushManager.getSubscription();
+
+const expected=unb64(config.publicKey);
+
+if(
+
+sub?.options?.applicationServerKey&&
+
+b64(new Uint8Array(
+sub.options.applicationServerKey
+))!==config.publicKey
+
+){
+
+await sub.unsubscribe();
+
+sub=null;
+
+}
+
+if(!sub){
+
+sub=await reg.pushManager.subscribe({
+
+userVisibleOnly:true,
+
+applicationServerKey:expected
+
+});
+
+}
+
+await api('reminder_register',{
+subscription:sub.toJSON()
+});
+
+updateState(true);
+
+await refresh();
+
+status(
+'¡Notificaciones activadas! Ahora puedes guardar tus recordatorios.'
+);
+
+}catch(e){
+
+status(
+e.message||'No se pudieron activar las notificaciones.'
+);
+
+}finally{
+
+busy=false;
+
+$r('reminderEnable').disabled=false;
+
+}
+
+}
+
+$r('reminderEnable').onclick=enable;
+
+$r('reminderDisable').onclick=async()=>{
+
+if(
+busy||
+!confirm(
+'¿Desactivar las notificaciones y eliminar tus avisos programados en este dispositivo?'
+)
+)return;
+
+busy=true;
+
+try{
+
+await api('reminder_disconnect');
+
+const reg=await registerSW();
+
+const sub=await reg.pushManager.getSubscription();
+
+if(sub)await sub.unsubscribe();
+
+localStorage.removeItem(tokenKey);
+
+localStorage.removeItem(titlesKey);
+
+rows=[];
+
+updateState(false);
+
+reset();
+
+renderList();
+
+status('Notificaciones desactivadas.');
+
+}catch(e){
+
+status(e.message);
+
+}finally{
+
+busy=false;
+
+}
+
+};
+
+$r('reminderForm').onsubmit=async event=>{
+
+event.preventDefault();
+
+if(busy)return;
+
+const title=$r('reminderTitle').value.trim();
+
+const due=new Date(
+$r('reminderDate').value
+).getTime();
+
+if(
+
+!title||
+
+!Number.isFinite(due)||
+
+due<Date.now()+20000
+
+){
+
+status(
+'Escribe qué quieres recordar y elige una fecha futura.'
+);
+
+return;
+
+}
+
+if(!enabled){
+
+status(
+'Primero pulsa Activar notificaciones y acepta el permiso.'
+);
+
+return;
+
+}
+
+const id=editing||crypto.randomUUID();
+
+busy=true;
+
+$r('reminderSave').disabled=true;
+
+try{
+
+saveTitle(id,title);
+
+await api(
+
+editing?'reminder_edit':'reminder_create',
+
+{
+
+id,
+
+due_at:due,
+
+timezone:tz(),
+
+repeat_rule:$r('reminderRepeat').value
+
+}
+
+);
+
+reset();
+
+await refresh();
+
+status('¡Recordatorio guardado! 🩵');
+
+notify('Recordatorio guardado.');
+
+}catch(e){
+
+status(e.message);
+
+}finally{
+
+busy=false;
+
+$r('reminderSave').disabled=false;
+
+}
+
+};
+
+$r('reminderFollowup').onclick=()=>{
+
+reset();
+
+$r('reminderTitle').value='¿Cómo va todo?';
+
+$r('reminderDate').value=future(5);
+
+status(
+'Revisa el aviso y confirma si deseas recibirlo.'
+);
+
+};
+
+$r('reminderReset').onclick=reset;
+
+$r('reminderRefresh').onclick=refresh;
+
+$r('reminderClose').onclick=()=>dlg.close();
+
+window.yfaOpenReminders=function(proposal){
+
+if(!dlg.open)dlg.showModal();
+
+if(proposal){
+
+reset();
+
+$r('reminderTitle').value=
+String(proposal.title||'').slice(0,150);
+
+$r('reminderDate').value=
+proposal.local||future();
+
+$r('reminderRepeat').value=
+proposal.repeat||'none';
+
+status(
+'Revisa los datos sugeridos antes de confirmar.'
+);
+
+}else if(!$r('reminderDate').value){
+
+reset();
+
+}
+
+refresh();
+
+};
+
+const btn=document.createElement('button');
+
+btn.className='icon-button';
+
+btn.type='button';
+
+btn.id='reminderHeader';
+
+btn.title='Mis recordatorios';
+
+btn.setAttribute(
+'aria-label',
+'Mis recordatorios'
+);
+
+btn.textContent='🔔';
+
+btn.onclick=()=>window.yfaOpenReminders();
+
+document.querySelector('.header-right')
+.prepend(btn);
+
+const side=document.createElement('button');
+
+side.type='button';
+
+side.textContent='🔔 Mis recordatorios';
+
+side.onclick=()=>{
+
+closeMenu();
+
+window.yfaOpenReminders();
+
+};
+
+document.querySelector('.sidebar-footer')
+.prepend(side);
+
+if(supports()){
+
+registerSW().catch(()=>{});
+
+navigator.serviceWorker.addEventListener(
+'message',
+e=>{
+
+if(e.data?.type==='YFA_OPEN_REMINDERS'){
+
+window.yfaOpenReminders();
+
+}
+
+}
+);
+
+}
+
+if(
+new URL(location.href).searchParams.get('reminders')==='1'
+){
+
+window.yfaOpenReminders();
+
+}
+
+})();
+
+</script>
+
 </body>
 </html>
